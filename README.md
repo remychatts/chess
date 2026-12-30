@@ -4,7 +4,7 @@
 
 ## Black pawn · Cyclops
 
-![Black bronze cyclops with a gold eye, spiral armour and a stepped base](black-pawn.png)
+![Obsidian cyclops with a gold eye, spiral armour and a stepped base](black-pawn.png)
 
 The cyclops stands about 46 mm tall on a 30 mm base. Edit the **Black pawn • Cyclops** collection in the first scene to update all eight pawns on the board.
 
