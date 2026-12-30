@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the six piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the seven piece portraits and the board. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -38,11 +38,17 @@ Gaia stands about 73 mm tall on the shared 30 mm base. Edit the **Black queen �
 
 Kronos stands about 85 mm tall to the tip of his sceptre on the shared 30 mm base. Edit the **Black king • Kronos** collection in the king portrait to update him on e8.
 
+## White pawn · Centaur
+
+![Ivory centaur archer with a gold bow, flowing hair and a stepped base](white-pawn.png)
+
+The centaur stands about 46 mm tall on the shared 30 mm base. Edit the **White pawn • Centaur** collection in the seventh scene to update all eight white pawns on the board.
+
 ## Board
 
-![Kronos, Gaia, two Minotaurs, two hellhounds and two harpies behind eight cyclopes](board.png)
+![Eight ivory centaurs facing the full obsidian army](board.png)
 
-The board has 45 mm squares. All 16 black pieces are in their starting positions.
+The board has 45 mm squares. All 16 black pieces and the eight white pawns are in their starting positions.
 
 ## Concept art
 
