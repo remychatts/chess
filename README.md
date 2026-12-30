@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the three piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the four piece portraits and the board. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -20,11 +20,17 @@ The Minotaur stands about 83 mm tall and shares the Cyclops’s 30 mm base. Edit
 
 The crouching hellhound measures about 44 mm tall and shares the 30 mm base with the Cyclops and Minotaur. Edit the **Black knight • Hellhound** collection in the knight portrait to update both knights on b8 and g8.
 
+## Black bishop · Harpy
+
+![Obsidian harpy with gold eyes, a hooked beak, folded wings and curved talons](black-bishop.png)
+
+The harpy stands about 64 mm tall on the shared 30 mm base. Edit the **Black bishop • Harpy** collection in the bishop portrait to update both bishops on c8 and f8.
+
 ## Board
 
-![Two Minotaurs and two hellhounds behind eight cyclopes](board.png)
+![Two Minotaurs, two hellhounds and two harpies behind eight cyclopes](board.png)
 
-The board has 45 mm squares. The black pawns, rooks and knights are modelled so far.
+The board has 45 mm squares. The black pawns, rooks, knights and bishops are modelled so far.
 
 ## Concept art
 
