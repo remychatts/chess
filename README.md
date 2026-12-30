@@ -40,9 +40,9 @@ Kronos stands about 85 mm tall to the tip of his sceptre on the shared 30 mm bas
 
 ## White pawn · Centaur
 
-![Ivory centaur archer with a gold bow, flowing hair and a stepped base](white-pawn.png)
+![Ivory centaur archer with a diamond-shaped diadem, windswept hair and a lowered gold bow](white-pawn.png)
 
-The centaur stands about 46 mm tall on the shared 30 mm base. Edit the **White pawn • Centaur** collection in the seventh scene to update all eight white pawns on the board.
+The centaur stands about 45 mm tall on the shared 30 mm base. Edit the **White pawn • Centaur** collection in the seventh scene to update all eight white pawns on the board.
 
 ## Board
 
