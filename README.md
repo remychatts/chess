@@ -1,8 +1,22 @@
 # Percy Jackson chess set
 
-These images contain concept art for a Percy Jackson themed chess set.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the pawn portrait and the board. Press F12 to render the active scene.
 
-## White
+## Black pawn · Cyclops
+
+![Black bronze cyclops with a gold eye, spiral armour and a stepped base](black-pawn.png)
+
+The cyclops stands about 46 mm tall on a 30 mm base. Edit the **Black pawn • Cyclops** collection in the first scene to update all eight pawns on the board.
+
+## Board
+
+![The eight cyclopes on the seventh rank](board.png)
+
+The board has 45 mm squares. Only the black pawns are modelled so far.
+
+## Concept art
+
+### White
 
 ![White chess pieces](white-pieces.jpg)
 
@@ -14,7 +28,7 @@ From left to right:
  - queen (Annabeth)
  - king (Percy)
 
-## Black
+### Black
 
 ![Black chess pieces](black-pieces.jpg)
 
