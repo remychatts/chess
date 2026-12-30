@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Athanatoi · Chess of Olympus</title>
+    <link rel="icon" href="./src/assets/crest.svg" />
+  </head>
+  <body style="margin: 0">
+    <canvas
+      style="width: 100%; height: 100%; position: absolute; touch-action: none"
+      aria-label="Chessboard on Olympus"
+    ></canvas>
+    <div class="shading"></div>
+    <header>
+      <div class="brand">
+        <img src="./src/assets/crest.svg" alt="" />
+        <div>Athanatoi<small>Chess of Olympus</small></div>
+      </div>
+      <div class="tools">
+        <button
+          id="audio"
+          data-icon="Volume2"
+          aria-label="Sound settings"
+        ></button>
+        <button id="center" data-icon="Scan" aria-label="Reset view"></button>
+        <button
+          id="help"
+          data-icon="CircleHelp"
+          aria-label="How to play"
+        ></button>
+      </div>
+    </header>
+    <aside id="mixer" hidden>
+      <label
+        >Music<input id="music" type="range" min="0" max="100" value="32"
+      /></label>
+      <label
+        >Effects<input id="effects" type="range" min="0" max="100" value="78"
+      /></label>
+    </aside>
+    <div id="loading">Ascending Olympus…</div>
+    <footer hidden>
+      <section id="turn">
+        <div id="coin" data-icon="ChessKing"></div>
+        <div>
+          <small id="number"></small
+          ><strong id="status" aria-live="polite"></strong>
+        </div>
+      </section>
+      <nav>
+        <button id="play" data-icon="ChessKnight">Play</button>
+        <button id="demo" data-icon="Play">Opera Game</button>
+        <button id="gallery" data-icon="Landmark">Gallery</button>
+      </nav>
+      <div class="tools" id="manual">
+        <button
+          id="cancel"
+          hidden
+          data-icon="X"
+          aria-label="Cancel selection"
+        ></button>
+        <button id="undo" data-icon="Undo2" aria-label="Undo move"></button>
+        <button
+          id="restart"
+          data-icon="RotateCcw"
+          aria-label="New game"
+        ></button>
+      </div>
+      <div class="tools" id="replay" hidden>
+        <button
+          id="back"
+          data-icon="RotateCcw"
+          aria-label="Restart Opera Game"
+        ></button>
+        <button id="pause" data-icon="Pause" aria-label="Pause"></button>
+        <button id="speed" aria-label="Playback speed">1×</button>
+      </div>
+    </footer>
+    <div id="exhibit" hidden>
+      <button id="close" data-icon="X" aria-label="Close gallery"></button>
+      <button
+        id="prev"
+        data-icon="ChevronLeft"
+        aria-label="Previous piece"
+      ></button>
+      <button
+        id="next"
+        data-icon="ChevronRight"
+        aria-label="Next piece"
+      ></button>
+      <div class="caption">
+        <small id="role"></small>
+        <h1 id="name"></h1>
+        <div id="dots"></div>
+      </div>
+    </div>
+    <dialog id="info">
+      <button class="dismiss" data-icon="X" aria-label="Close"></button>
+      <h2>How to play</h2>
+      <p>
+        Swipe or drag to orbit the summit. Pinch or scroll to zoom. Use the
+        frame button to reset the view.
+      </p>
+      <p>
+        Take turns on one screen. Tap a piece, then a marked square. Tap the
+        piece again, tap × or press Escape to cancel.
+      </p>
+      <p>
+        Watch Paul Morphy’s 1858 Opera Game, or swipe through all 13 sculptures
+        in the gallery. Return to Play to resume your match.
+      </p>
+    </dialog>
+    <dialog id="confirm">
+      <h2>Start a new game?</h2>
+      <p>This will clear your current match.</p>
+      <div class="actions">
+        <button class="dismiss">Keep playing</button
+        ><button id="new">New game</button>
+      </div>
+    </dialog>
+    <dialog id="promote">
+      <h2>Promote pawn</h2>
+      <div class="actions">
+        <button
+          data-piece="q"
+          data-icon="ChessQueen"
+          aria-label="Queen"
+        ></button
+        ><button data-piece="r" data-icon="ChessRook" aria-label="Rook"></button
+        ><button
+          data-piece="b"
+          data-icon="ChessBishop"
+          aria-label="Bishop"
+        ></button
+        ><button
+          data-piece="n"
+          data-icon="ChessKnight"
+          aria-label="Knight"
+        ></button>
+      </div>
+      <button class="dismiss">Cancel</button>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

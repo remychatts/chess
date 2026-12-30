@@ -1,0 +1,35 @@
+{
+  "name": "chess",
+  "version": "1.0.0",
+  "description": "Athanatoi · chess on Olympus",
+  "scripts": {
+    "test": "node --test",
+    "dev": "vite",
+    "build": "vite build --base=./",
+    "smoke": "node scripts/smoke.mjs",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/remychatts/chess.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/remychatts/chess/issues"
+  },
+  "homepage": "https://github.com/remychatts/chess#readme",
+  "dependencies": {
+    "@fontsource/cinzel": "^6.0.1",
+    "@fontsource/inter": "^6.0.2",
+    "chess.js": "^1.4.0",
+    "lucide": "^1.98.0",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^6.4.6"
+  }
+}
