@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the four piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the five piece portraits and the board. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -26,11 +26,17 @@ The crouching hellhound measures about 44 mm tall and shares the 30 mm base with
 
 The harpy stands about 64 mm tall on the shared 30 mm base. Edit the **Black bishop • Harpy** collection in the bishop portrait to update both bishops on c8 and f8.
 
+## Black queen · Gaia
+
+![Obsidian Gaia wearing a pointed diadem and holding a gold seedling above a root-covered gown](black-queen.png)
+
+Gaia stands about 73 mm tall on the shared 30 mm base. Edit the **Black queen • Gaia** collection in the queen portrait to update her on d8.
+
 ## Board
 
-![Two Minotaurs, two hellhounds and two harpies behind eight cyclopes](board.png)
+![Gaia, two Minotaurs, two hellhounds and two harpies behind eight cyclopes](board.png)
 
-The board has 45 mm squares. The black pawns, rooks, knights and bishops are modelled so far.
+The board has 45 mm squares. The black pawns, rooks, knights, bishops and queen are modelled so far.
 
 ## Concept art
 
