@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the seven piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the eight piece portraits and the board. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -44,11 +44,17 @@ Kronos stands about 85 mm tall to the tip of his sceptre on the shared 30 mm bas
 
 The centaur stands about 45 mm tall on the shared 30 mm base. Edit the **White pawn • Centaur** collection in the seventh scene to update all eight white pawns on the board.
 
+## White rook · Onager
+
+![Ivory onager with a raised throwing cup, twisted rope and gold scrollwork](white-rook.png)
+
+The onager stands about 53 mm tall on the shared 30 mm base. Edit the **White rook • Onager** collection in the eighth scene to update both rooks on a1 and h1.
+
 ## Board
 
-![Eight ivory centaurs facing the full obsidian army](board.png)
+![Two ivory onagers and eight centaurs facing the full obsidian army](board.png)
 
-The board has 45 mm squares. All 16 black pieces and the eight white pawns are in their starting positions.
+The board has 45 mm squares. All 16 black pieces, eight white pawns and two white rooks are in their starting positions.
 
 ## Concept art
 
