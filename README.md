@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the ten piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the eleven piece portraits and the board. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -60,13 +60,19 @@ Pegasus stands about 50 mm tall on the shared 30 mm base. Edit the **White knigh
 
 ![Ivory Hazel with a diamond diadem, flowing curls, a gold-trimmed coat and a faceted gem in her palm](white-bishop-hazel.png)
 
-Hazel stands about 64 mm tall on the shared 30 mm base. Edit the **White bishop • Hazel** collection in the tenth scene to update her on c1. The other white bishop square, f1, is reserved for Nico.
+Hazel stands about 64 mm tall on the shared 30 mm base. Edit the **White bishop • Hazel** collection in the tenth scene to update her on c1.
+
+## White bishop · Nico
+
+![Ivory Nico with swept hair, a raised jacket collar, a gold skull and crossbones, clasped hands and high-tops](white-bishop-nico.png)
+
+Nico stands about 64 mm tall on the shared 30 mm base. Edit the **White bishop • Nico** collection in the eleventh scene to update him on f1.
 
 ## Board
 
-![Hazel, winged horses, onagers and centaurs facing the full obsidian army](board.png)
+![Hazel, Nico, winged horses, onagers and centaurs facing the full obsidian army](board.png)
 
-The board has 45 mm squares. All 16 black pieces, eight white pawns, two white rooks, two white knights and Hazel are in their starting positions.
+The board has 45 mm squares. All 16 black pieces, eight white pawns, two white rooks, two white knights and both white bishops are in their starting positions.
 
 ## Concept art
 
