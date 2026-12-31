@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { cloudBank, foliage } from './landscape.js'
 import { keys, model, stone } from './models.js'
 export const square = (x, y) => 'abcdefgh'[x] + (y + 1)
 export const place = (s) =>
@@ -149,14 +150,14 @@ export function mark(s, color, small = false) {
   halo.scale.setScalar(1.25)
   marks.add(halo)
 }
-const mist = []
+const clouds = cloudBank()
 export async function load() {
   await Promise.all(
     [...keys, 'a1tile', 'b1tile', 'arena0', 'arena1', 'arena2', 'arena3'].map(
       async (k) => (meshes[k] = await model(k)),
     ),
   )
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 3; i++) {
     const m = new T.Mesh(meshes['arena' + i], rock)
     m.castShadow = m.receiveShadow = true
     scene.add(m)
@@ -168,23 +169,12 @@ export async function load() {
     tiles.push(m)
     scene.add(m)
   }
-  for (let i = 0; i < 55; i++) {
-    const a = i * 2.4,
-      r = 30 + Math.random() * 23
-    const m = new T.Sprite(
-      new T.SpriteMaterial({
-        map: soft,
-        color: 0xfff6dc,
-        opacity: 0.63,
-        depthWrite: false,
-      }),
-    )
-    m.position.set(Math.cos(a) * r, Math.sin(a) * r, Math.random() * 6 - 3)
-    m.scale.set(29, 13, 1)
-    m.userData.base = m.position.z
-    scene.add(m)
-    mist.push(m)
-  }
+  const trees = new T.Mesh(
+    meshes.arena3,
+    new T.MeshLambertMaterial({ vertexColors: true }),
+  )
+  trees.castShadow = trees.receiveShadow = true
+  scene.add(trees, foliage(trees.geometry), clouds)
   // Build irregular ridgelines outside the arena, fading into the cloud deck.
   const terrain = new T.PlaneGeometry(220, 220, 140, 140)
   const vertices = terrain.attributes.position
@@ -212,12 +202,6 @@ export async function load() {
       }),
     ),
   )
-  const clouds = new T.Mesh(
-    new T.PlaneGeometry(240, 240),
-    new T.MeshBasicMaterial({ map: texture, color: 0xfff5ed }),
-  )
-  clouds.position.z = -4
-  scene.add(clouds)
 }
 const ray = new T.Raycaster(),
   plane = new T.Plane(new T.Vector3(0, 0, 1), -1.32)
@@ -368,9 +352,6 @@ export function draw(dt, time, active = true) {
     target + d * Math.sin(pitch),
   )
   camera.lookAt(0, 0, target)
-  mist.forEach(
-    (m, i) =>
-      (m.position.z = m.userData.base + 0.85 * Math.sin(time * 0.23 + i)),
-  )
+  clouds.material.uniforms.time.value = time
   renderer.render(scene, camera)
 }

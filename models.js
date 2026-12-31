@@ -10,9 +10,9 @@ export const roles =
     ' ',
   )
 const palette = {
-  'Aleppo pine 0': 0x344626,
-  'Aleppo pine 1': 0x617432,
-  'Aleppo pine 2': 0x989746,
+  'Aleppo pine 0': 0x304931,
+  'Aleppo pine 1': 0x526c39,
+  'Aleppo pine 2': 0x84934c,
   'Twisted trunks': 0x5c412d,
   Schist: 0x90867e,
   'Deep fissures': 0x534942,
