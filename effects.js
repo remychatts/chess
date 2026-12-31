@@ -14,7 +14,7 @@ export function level(track, value) {
   if (track === 'music') scoreGain.gain.value = value
   else gain.gain.value = value
 }
-for (const k of ['impact', 'scrape', 'fire']) {
+for (const k of ['impact', 'scrape', 'fire', 'shell']) {
   fetch('./' + k + '.mp3')
     .then((r) => r.arrayBuffer())
     .then((buf) => ctx.decodeAudioData(buf))
@@ -213,6 +213,8 @@ export function motion({ motions, captured, promotion }) {
 }
 export function resetEffects() {
   clearSky()
+  for (const source of fireworksAudio) source.stop()
+  fireworksAudio.clear()
   fire.visible = false
   particles.forEach((p) => (p.visible = false))
 }
@@ -241,6 +243,70 @@ function boom(volume = 0.6) {
   source.connect(gain)
   source.start()
 }
+// Layer the recorded report with a launch whistle and scattered after-cracks.
+const fireworksAudio = new Set()
+function makeLaunch() {
+  const buffer = ctx.createBuffer(
+    1,
+    Math.round(0.64 * ctx.sampleRate),
+    ctx.sampleRate,
+  )
+  const data = buffer.getChannelData(0)
+  let phase = 0,
+    hiss = 0
+  for (let i = 0; i < data.length; i++) {
+    const u = i / data.length
+    phase +=
+      (2 * Math.PI * (780 + 1050 * u + 35 * Math.sin(32 * u))) / ctx.sampleRate
+    hiss += 0.27 * (Math.random() * 2 - 1 - hiss)
+    data[i] =
+      Math.sin(Math.PI * u) * (0.07 * Math.sin(phase) + 0.21 * hiss) +
+      0.7 * hiss * Math.exp(-18 * u)
+  }
+  return buffer
+}
+function makeCrackle() {
+  const buffer = ctx.createBuffer(
+    1,
+    Math.round(1.55 * ctx.sampleRate),
+    ctx.sampleRate,
+  )
+  const data = buffer.getChannelData(0)
+  for (let n = 0; n < 95; n++) {
+    const u = Math.random()
+    const start = Math.floor((0.18 + u * 1.3) * ctx.sampleRate)
+    const volume = (1 - u) * (0.06 + 0.24 * Math.random())
+    for (let j = 0; j < 0.035 * ctx.sampleRate; j++)
+      data[start + j] +=
+        volume * (Math.random() * 2 - 1) * Math.exp((-185 * j) / ctx.sampleRate)
+  }
+  return buffer
+}
+function fireworkSound(kind, x, radius, rate) {
+  const pan = ctx.createStereoPanner()
+  pan.pan.value = x
+  pan.connect(gain)
+  function play(buffer, speed, volume) {
+    const source = ctx.createBufferSource(),
+      level = ctx.createGain()
+    source.buffer = buffer
+    source.playbackRate.value = speed
+    level.gain.value = volume
+    source.connect(level).connect(pan)
+    fireworksAudio.add(source)
+    source.onended = () => fireworksAudio.delete(source)
+    source.start()
+  }
+  if (kind === 'launch') {
+    clips.launch ??= makeLaunch()
+    play(clips.launch, rate, 0.78)
+  } else {
+    if (clips.shell)
+      play(clips.shell, 1.52 - radius * 1.35, 0.54 + radius * 0.45)
+    else boom(0.5)
+    play(makeCrackle(), Math.sqrt(rate), 0.62)
+  }
+}
 export function victory(square, settled = false) {
   const { pose, impact } = topple(square)
   const flat = Math.PI / 2
@@ -251,7 +317,7 @@ export function victory(square, settled = false) {
   let time = 0,
     crashed = false
   sound('scrape', 0.9, 0.7)
-  return (dt) => {
+  return (dt, rate) => {
     time += dt
     const after = time - 1.25
     if (after < 0) {
@@ -270,8 +336,8 @@ export function victory(square, settled = false) {
       pose(flat - 0.16 * Math.abs(Math.sin(13 * after)) * Math.exp(-6 * after))
     else if (after - dt < 0.5) pose(flat)
     W.view.finale =
-      smooth(clamp(after / 1.15)) * smooth(clamp((5.35 - after) / 0.95))
-    fireworks(after - 0.6, boom)
-    return after >= 5.35
+      smooth(clamp(after / 1.15)) * smooth(clamp((5.85 - after) / 0.95))
+    fireworks(after - 0.6, fireworkSound, rate)
+    return after >= 5.85
   }
 }

@@ -8,15 +8,20 @@ const b = await chromium.launch({
 const p = await b.newPage({ viewport: { width: 1280, height: 850 } })
 p.on('pageerror', console.error)
 await p.addInitScript(() => {
-  // Count the synthesized, one-second crash and firework buffers.
+  // Track the crash, launches, recorded reports and crackles separately.
   const start = AudioBufferSourceNode.prototype.start
   window.booms = 0
+  window.launches = window.reports = window.crackles = 0
   AudioBufferSourceNode.prototype.start = function (...args) {
     if (
       this.buffer?.duration === 1 &&
       this.buffer.getChannelData(0).some(Math.abs)
     )
       window.booms++
+    const duration = this.buffer?.duration
+    if (Math.abs(duration - 0.64) < 0.001) window.launches++
+    if (!args.length && Math.abs(duration - 2.6) < 0.01) window.reports++
+    if (Math.abs(duration - 1.55) < 0.001) window.crackles++
     return start.apply(this, args)
   }
   const raf = window.requestAnimationFrame
@@ -107,17 +112,23 @@ const status = await p.evaluate(async () => {
     })
     return count
   }
-  const playing = window.booms
-  if (!visibleShells() || playing < 2) throw Error('Missing fireworks or boom')
+  const playing = window.reports
+  if (!visibleShells() || playing < 1) throw Error('Missing fireworks or boom')
   const pitch = W.view.finale
   click('pause')
   tick(30)
-  if (pitch !== W.view.finale || playing !== window.booms)
+  if (pitch !== W.view.finale || playing !== window.reports)
     throw Error('Finale failed to pause')
   click('pause')
   tick(40)
-  if (visibleShells() || window.booms !== 9)
-    throw Error('Expected a crash and eight firework bursts')
+  if (
+    visibleShells() ||
+    window.booms !== 1 ||
+    window.launches !== 8 ||
+    window.reports !== 8 ||
+    window.crackles !== 8
+  )
+    throw Error('Expected one crash and eight launches, reports and crackles')
   if (W.view.finale || Math.abs(king.matrixWorld.elements[10]) > 0.001)
     throw Error('King must remain horizontal after fireworks')
   const end = document.getElementById('status').textContent

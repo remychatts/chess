@@ -60,103 +60,193 @@ export function topple(square) {
   return { pose, impact }
 }
 
-// A volley of rockets with expanding, gravity-curved trails. Each shell
-// uses two draw calls regardless of its number of embers.
+// Launch time, screen position, colour, radius and shell pattern.
 const volley = [
-  [0, -0.54, 0.51, 0xffb32d],
-  [0.4, 0.49, 0.58, 0xff3869],
-  [0.87, -0.12, 0.65, 0x26dfff],
-  [1.42, 0.64, 0.39, 0xffac28],
-  [1.57, -0.64, 0.43, 0xf147ff],
-  [1.9, 0.23, 0.54, 0xff5366],
-  [2.05, -0.24, 0.5, 0xffcb38],
-  [2.24, 0, 0.61, 0xffdf77],
+  [0, -0.52, 0.48, 0xff9224, 0.43, 'willow'],
+  [0.44, 0.48, 0.54, 0xff2454, 0.38, 'peony'],
+  [0.87, -0.08, 0.58, 0x21bdff, 0.44, 'ring'],
+  [1.36, 0.65, 0.38, 0xffac28, 0.34, 'willow'],
+  [1.48, -0.65, 0.42, 0xc548ff, 0.35, 'peony'],
+  [1.86, 0.32, 0.49, 0xff314d, 0.39, 'ring'],
+  [2, -0.32, 0.5, 0x29e7c8, 0.38, 'peony'],
+  [2.24, 0, 0.47, 0xffb639, 0.56, 'willow'],
 ]
+const flight = 0.64,
+  lifetime = 1.85,
+  segments = 12
 const sky = new T.Group()
 W.camera.add(sky)
 W.scene.add(W.camera)
-const shells = volley.map(([start, x, y, color]) => {
-  const rays = Array.from({ length: 100 }, () =>
-    new T.Vector3()
-      .randomDirection()
-      .multiplyScalar(0.24 + Math.random() * 0.23),
-  )
+const additive = {
+  transparent: true,
+  blending: T.AdditiveBlending,
+  depthWrite: false,
+  fog: false,
+}
+function batch(count, material, Type) {
   const geometry = new T.BufferGeometry()
-  const points = new T.BufferAttribute(new Float32Array(rays.length * 6), 3)
-  geometry.setAttribute('position', points)
-  const lines = new T.LineSegments(
-    geometry,
-    new T.LineBasicMaterial({
-      color,
-      transparent: true,
-      depthWrite: false,
-      fog: false,
-    }),
+  for (const key of ['position', 'color'])
+    geometry.setAttribute(
+      key,
+      new T.BufferAttribute(new Float32Array(count * 3), 3).setUsage(
+        T.DynamicDrawUsage,
+      ),
+    )
+  const obj = new Type(geometry, material)
+  obj.frustumCulled = false
+  return obj
+}
+function vertex(obj, i, x, y, z, color, power) {
+  const a = obj.geometry.attributes
+  a.position.setXYZ(i, x, y, z)
+  a.color.setXYZ(i, color.r * power, color.g * power, color.b * power)
+}
+function update(obj, count) {
+  obj.geometry.setDrawRange(0, count)
+  for (const attr of Object.values(obj.geometry.attributes))
+    attr.needsUpdate = true
+}
+const gold = new T.Color(0xffaa37),
+  white = new T.Color(0xfff4cd)
+const shells = volley.map(([start, x, y, hex, radius, pattern]) => {
+  const color = new T.Color(hex)
+  const willow = pattern === 'willow'
+  const rays = Array.from({ length: radius > 0.5 ? 260 : 160 }, (_, i) => {
+    const inner = i % 5 === 0
+    const v = new T.Vector3().randomDirection()
+    let speed = 0.75 + 0.28 * Math.random()
+    if (pattern === 'ring' && !inner) {
+      const a = i * 2.4
+      v.set(Math.cos(a), 0.84 * Math.sin(a), 0.54 * Math.sin(a))
+      speed = 0.97 + 0.05 * Math.random()
+    }
+    v.multiplyScalar(radius * (inner ? 0.48 : 1) * speed)
+    return {
+      v,
+      tint: inner ? white : color,
+      life: (willow ? 1.85 : 1.28) * (0.64 + 0.36 * Math.random()),
+      trail: (willow ? 0.66 : 0.26) * (0.65 + 0.35 * Math.random()),
+      phase: Math.random() * 100,
+    }
+  })
+  const lines = batch(
+    rays.length * segments * 2,
+    new T.LineBasicMaterial({ ...additive, vertexColors: true }),
+    T.LineSegments,
   )
-  const embers = new T.Points(
-    geometry,
+  const sparks = batch(
+    rays.length * 2,
     new T.PointsMaterial({
+      ...additive,
+      vertexColors: true,
       map: W.soft,
-      color,
-      size: 7,
       sizeAttenuation: false,
-      transparent: true,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
-      fog: false,
+    }),
+    T.Points,
+  )
+  const halo = new T.Points(sparks.geometry, sparks.material.clone())
+  halo.frustumCulled = false
+  halo.material.opacity = 0.12
+  sparks.add(halo)
+  const flash = new T.Sprite(
+    new T.SpriteMaterial({
+      ...additive,
+      map: W.soft,
+      color: color.clone().lerp(white, 0.34),
     }),
   )
-  embers.frustumCulled = false
-  lines.add(embers)
-  lines.frustumCulled = false
+  lines.add(sparks, flash)
   lines.visible = false
   sky.add(lines)
-  return { start, x, y, lines, embers, points, rays }
+  return { start, x, y, radius, rays, lines, sparks, flash, halo, willow }
 })
+
 export function clearSky() {
   W.view.finale = 0
   for (const s of shells) {
     s.lines.visible = false
-    s.lines.material.opacity = 1
-    s.exploded = false
+    s.launched = s.exploded = false
   }
 }
-export function fireworks(time, boom) {
-  const camera = W.camera
-  const depth = camera.position.length()
+function launch(s, t) {
+  const { lines, sparks, flash, rays, x } = s
+  // The rocket coasts to its apex, leaving a widening stream of cinders.
+  for (let i = 0; i < 80; i++) {
+    const lag = i / 80,
+      a = t - 0.36 * lag,
+      jitter = lag * 0.022
+    vertex(
+      sparks,
+      i,
+      x * a * 0.32 + jitter * Math.sin(rays[i].phase),
+      a * (0.65 - a * 0.98) + jitter * Math.cos(rays[i].phase),
+      0,
+      i < 4 ? white : gold,
+      (1 - lag) ** 3 * 0.48,
+    )
+  }
+  flash.position.set(x * t * 0.32, t * (0.65 - t * 0.98), 0)
+  flash.scale.setScalar(0.09)
+  flash.material.opacity = 0.65
+  update(lines, 0)
+  update(sparks, 80)
+}
+const tint = new T.Color()
+function explode(s, t, scale) {
+  const { lines, sparks, flash, rays, willow } = s
+  flash.position.set(0, 0, 0)
+  flash.scale.setScalar((0.3 + 1.1 * (1 - Math.exp(-7 * t))) * scale)
+  flash.material.opacity = 0.98 * Math.exp(-17 * t) + 0.09 * Math.exp(-3 * t)
+  let l = 0,
+    p = 0
+  for (const ray of rays) {
+    const { life, v, trail, phase } = ray
+    if (t >= life) continue
+    const fade = Math.min(1, (life - t) * 3)
+    const flicker = 0.5 + 0.5 * Math.sin(phase + t * 39)
+    tint.copy(ray.tint).lerp(white, Math.exp(-12 * t))
+    if (willow) tint.lerp(gold, t / life)
+    // Sample past positions under drag and gravity to bend and taper the tail.
+    for (let j = 0; j <= segments; j++) {
+      const u = j / segments,
+        a = t - u * Math.min(t, trail)
+      const r = scale * (1 - Math.exp(-3.25 * a))
+      const x = v.x * r + 0.023 * a * a,
+        y = v.y * r - (willow ? 0.22 : 0.15) * a * a,
+        z = v.z * r
+      const power = 0.72 * fade * (1 - u) ** 2
+      if (j > 0) vertex(lines, l++, x, y, z, tint, power)
+      if (j < segments) vertex(lines, l++, x, y, z, tint, power)
+      if (j === 0)
+        vertex(sparks, p++, x, y, z, tint, fade * (0.45 + 0.55 * flicker))
+      if (j === 7 && flicker > 0.8)
+        vertex(sparks, p++, x, y, z, white, fade * (flicker - 0.8) * 2)
+    }
+  }
+  update(lines, l)
+  update(sparks, p)
+}
+export function fireworks(time, play, rate) {
+  const camera = W.camera,
+    depth = camera.position.length()
   const height = (depth * Math.tan((camera.fov * Math.PI) / 360)) / camera.zoom
   sky.position.z = -depth
   sky.scale.setScalar(height)
   for (const s of shells) {
-    const { start, x, y, lines, embers, points, rays } = s
-    const t = time - start - 0.56
-    lines.visible = t >= -0.56 && t < 1.45
-    if (!lines.visible) continue
-    lines.position.set(x * camera.aspect, y, 0)
+    const t = time - s.start - flight
+    s.lines.visible = t >= -flight && t < lifetime
+    if (!s.lines.visible) continue
+    s.lines.position.set(s.x * camera.aspect, s.y, 0)
+    s.sparks.material.size = Math.min(14, Math.max(5, W.canvas.height * 0.011))
+    s.halo.material.size = s.sparks.material.size * 3
     if (t < 0) {
-      lines.geometry.setDrawRange(0, 2)
-      points.setXYZ(0, 0, t * 1.1, 0)
-      points.setXYZ(1, 0, t * 1.1 - 0.15, 0)
+      if (!s.launched) play('launch', s.x, s.radius, rate)
+      s.launched = true
+      launch(s, t)
     } else {
-      if (!s.exploded) {
-        s.exploded = true
-        boom()
-      }
-      lines.material.opacity = Math.min(1, (1.45 - t) * 1.5)
-      lines.geometry.setDrawRange(0, rays.length * 2)
-      for (const [i, v] of rays.entries()) {
-        for (let j = 0; j < 2; j++) {
-          const age = Math.max(
-            0,
-            t - j * (0.22 + 0.06 * Math.sin(i * 17 + t * 21)),
-          )
-          const r =
-            Math.min(1, camera.aspect * 1.1) * (1 - Math.exp(-2.25 * age))
-          points.setXYZ(2 * i + j, v.x * r, v.y * r - 0.16 * age * age, v.z * r)
-        }
-      }
+      if (!s.exploded) play('shell', s.x, s.radius, rate)
+      s.exploded = true
+      explode(s, t, Math.min(1, camera.aspect * 1.1))
     }
-    embers.material.opacity = lines.material.opacity
-    points.needsUpdate = true
   }
 }
