@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the thirteen piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the thirteen piece portraits, the tabletop board and the summit. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -85,6 +85,18 @@ Percy stands about 85 mm tall to the tip of his crown on the shared 30 mm base. 
 ![Percy, Annabeth, Hazel, Nico, winged horses, onagers and centaurs facing the full obsidian army](board.png)
 
 The board has 45 mm squares. All 32 pieces are in their starting positions.
+
+## ΑΘΑΝΑΤΟΙ · The Immortals
+
+![The ivory and obsidian armies on a marble board above the clouds, surrounded by stone seating and pines](summit.png)
+
+Open **15 • ΑΘΑΝΑΤΟΙ | Summit** for the mountain arena. The scene opens on the wide **Approach** camera. For a higher playing angle, select **Summit camera** in the Outliner and press **Ctrl + Numpad 0**. Rotate **Orbit • rotate Z** about Z to circle the board and adjust the active camera’s focal length to zoom.
+
+The playing surface is 22.4 m across, at Z = 1.32 m. Each square is 2.8 m wide. White starts at negative Y with a1 on the left. The two kings stand about 4 m tall. The summit uses simplified copies of the portrait models. Repeated pieces share mesh data. Editing a portrait does not regenerate its summit copy.
+
+Each square has four separate leaves. Select the four objects named `Hatch_e4_S`, `Hatch_e4_E`, `Hatch_e4_N` and `Hatch_e4_W` to try e4. Set each object's **local X rotation** to −90° to open it and 0° to close. Keep the original Z rotations. The wells extend down to Z = −8 m, leaving room for the captured piece and future effects.
+
+Collection **07** contains the cloud deck and distant peaks for Blender renders. Omit this collection and the camera rig when exporting the playable geometry.
 
 ## Concept art
 
