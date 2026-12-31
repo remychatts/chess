@@ -70,7 +70,7 @@ Nico stands about 64 mm tall on the shared 30 mm base. Edit the **White bishop �
 
 ## White queen · Annabeth
 
-![Ivory Annabeth wearing a gold laurel crown and an owl emblem, holding a bronze dagger at her side](white-queen.png)
+![Ivory Annabeth stands with one foot forward, her hair sweeping over one shoulder and a bronze dagger angled outward](white-queen.png)
 
 Annabeth stands about 73 mm tall on the shared 30 mm base. Edit the **White queen • Annabeth** collection in the twelfth scene to update her on d1.
 
