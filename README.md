@@ -1,5 +1,30 @@
 # Percy Jackson chess set
 
+## Athanatoi · Chess of Olympus
+
+![The interactive summit board in the browser](athanatoi.jpg)
+
+Run `npm ci` and `npm run dev` with Node 22 or newer. Open the URL Vite prints in a modern browser with WebGL 2 and gzip DecompressionStream support. For an iPad on a trusted local network, run `npm run dev -- --host` and open the network URL in Safari.
+
+- **Play** — Take turns on one screen. Tap a piece and a marked square. Tap the same piece, × or Escape to cancel. Undo restores the previous position, including any captured piece.
+- **Opera Game** — Watch Morphy’s 1858 game through 17. Rd8#. Pause, restart or cycle through half, normal and double speed. Play returns to your local match. Reloading clears it.
+- **Gallery** — Swipe or use the arrows to browse 13 rotating sculptures. Close to resume.
+- Drag or swipe to orbit. Pinch or scroll to zoom. The frame button resets the camera. Audio starts on interaction. Adjust music and effects separately with the speaker button.
+
+### Build and verify
+
+Run `npm run build` and serve the resulting `dist/` directory over HTTP. Use `npm run preview` to check the build locally. Serve the model files as binary data without an extra Content-Encoding header. Their internal gzip stream is decoded by the app.
+
+Run `npm test` for rules and move planning. With the dev server on port 5173, run `npx playwright install chromium` or set `CHROMIUM` to an installed Chromium executable, then run `npm run smoke`. This advances the browser game clock with rasterization skipped to check capture, undo, replay and match restoration. Check rendering, audio and multi-touch separately on target devices.
+
+### Models and performance
+
+The app uses shared summit meshes, two instanced batches for the 256 hatch leaves, cached shadows, adaptive pixel resolution and a reduced idle refresh rate. The renderer targets 60 fps during interaction. The gallery replaces the summit preview with one detailed portrait at a time.
+
+The compressed meshes in `public/models` are ready to serve. To regenerate after editing the Blender scenes, run `blender -b chess.blend -P scripts/export.py` from the repository root with Blender 4.3.2. Keep the scene and collection order described below. The browser builds its own cloud deck and distant ridgelines. The music comes from `music.mp3`. Sound generated the stone scrape, impact and fire effects in `public/`.
+
+## Blender scenes
+
 [Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the thirteen piece portraits, the tabletop board and the summit. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops

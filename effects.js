@@ -1,0 +1,189 @@
+import * as T from 'three'
+import * as W from './world.js'
+import score from './music.mp3'
+const music = new Audio(score)
+music.loop = true
+const clips = {},
+  ctx = new AudioContext(),
+  gain = ctx.createGain()
+gain.connect(ctx.destination)
+const scoreGain = ctx.createGain()
+ctx.createMediaElementSource(music).connect(scoreGain).connect(ctx.destination)
+export function level(track, value) {
+  if (track === 'music') scoreGain.gain.value = value
+  else gain.gain.value = value
+}
+for (const k of ['impact', 'scrape', 'fire']) {
+  fetch('./' + k + '.mp3')
+    .then((r) => r.arrayBuffer())
+    .then((buf) => ctx.decodeAudioData(buf))
+    .then((c) => (clips[k] = c))
+    .catch(console.warn)
+}
+export function unlock() {
+  if (ctx.state === 'suspended') ctx.resume()
+  if (music.paused) music.play().catch(() => {})
+}
+function sound(k, volume, rate = 1) {
+  if (!clips[k]) return
+  const src = ctx.createBufferSource(),
+    g = ctx.createGain()
+  src.buffer = clips[k]
+  src.playbackRate.value = rate
+  g.gain.value = volume
+  src.connect(g).connect(gain)
+  src.start(0, k === 'scrape' ? 0.31 : k === 'fire' ? 0.17 : 0)
+}
+const flame = new T.PointLight(0xff5105, 0, 8)
+const pit = new T.Mesh(
+  new T.PlaneGeometry(2.75, 2.75),
+  new T.MeshBasicMaterial({ color: 0xff4b00 }),
+)
+const glow = new T.Sprite(
+  new T.SpriteMaterial({
+    map: W.soft,
+    color: 0xff7a10,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  }),
+)
+glow.scale.setScalar(6)
+const fire = new T.Group()
+fire.add(flame, pit, glow)
+fire.visible = false
+W.scene.add(fire)
+pit.position.z = -2.2
+flame.position.z = 0.7
+const particles = []
+for (let i = 0; i < 110; i++) {
+  const sprite = new T.Sprite(
+    new T.SpriteMaterial({ map: W.soft, depthWrite: false, transparent: true }),
+  )
+  sprite.visible = false
+  W.scene.add(sprite)
+  particles.push(sprite)
+}
+let cursor = 0
+function burst(pos, count, sparks = false) {
+  for (let i = 0; i < count; i++) {
+    const p = particles[cursor++ % particles.length],
+      a = Math.random() * Math.PI * 2
+    const u = p.userData,
+      scale = Math.random()
+    u.life = 0
+    u.speed = 0.65 + Math.random()
+    u.sparks = sparks
+    u.v = new T.Vector3(Math.cos(a), Math.sin(a), 0)
+    p.position.copy(pos).addScaledVector(u.v, sparks ? 0.28 : 0.64)
+    u.v.multiplyScalar(1 + scale)
+    u.v.z = sparks ? 3 + scale * 5 : 0.4 + scale
+    p.material.color.set(sparks ? 0xff9a20 : 0xdecbb0)
+    p.material.blending = sparks ? T.AdditiveBlending : T.NormalBlending
+    p.visible = true
+  }
+}
+export function drift(dt) {
+  for (const p of particles)
+    if (p.visible) {
+      const u = p.userData
+      u.life += dt * u.speed
+      p.position.addScaledVector(u.v, dt)
+      u.v.z -= dt * (u.sparks ? 8 : 1)
+      p.scale.setScalar(u.sparks ? 0.18 : 0.48 + u.life * 1.4)
+      p.material.opacity = (1 - u.life) * (u.sparks ? 1 : 0.34)
+      if (u.life >= 1) p.visible = false
+    }
+}
+const clamp = (x) => Math.max(0, Math.min(1, x))
+const smooth = (x) => x * x * (3 - 2 * x)
+export function motion({ motions, captured, promotion }) {
+  const victim = W.troops.get(captured)
+  const at = victim && W.place(captured)
+  const movers = motions.map(({ from, to, arc }) => ({
+    p: W.troops.get(from),
+    a: W.place(from),
+    b: W.place(to),
+    from,
+    to,
+    arc,
+  }))
+  const duration = movers.some((m) => m.arc)
+    ? 1.32
+    : Math.min(1.54, 0.76 + movers[0].a.distanceTo(movers[0].b) * 0.059)
+  let time = 0,
+    closed = !victim,
+    started = false,
+    dust = 0
+  if (victim) {
+    fire.position.copy(at)
+    fire.visible = true
+    sound('scrape', 0.83, 1.35)
+    sound('fire', 1.1)
+    burst(at, 42, true)
+  }
+  return (dt, speed) => {
+    time += dt
+    if (!closed) {
+      const fall = clamp((time - 0.15) / 0.84)
+      W.hatch(
+        captured,
+        1.57 * smooth(clamp(time / 0.4)) * smooth(clamp((1.41 - time) / 0.46)),
+      )
+      victim.position.z = at.z - 10 * fall * fall
+      victim.rotation.x = fall * 0.56
+      victim.userData.shadow.visible = false
+      flame.intensity = 85 * Math.sin(Math.PI * clamp(time / 1.41))
+      glow.material.opacity = flame.intensity / 110
+      if (time < 1) burst(at, 2, true)
+      if (time >= 1.41) {
+        W.remove(victim)
+        W.troops.delete(captured)
+        closed = true
+        fire.visible = false
+        sound('impact', 0.45, 1.1)
+        burst(at, 22)
+      }
+      W.shadows()
+      if (!closed) return false
+    }
+    if (!started) {
+      started = true
+      sound('scrape', movers[0].arc ? 0.28 : 0.9, (1.18 / duration) * speed)
+      for (const { a } of movers) burst(a, 12)
+    }
+    const t = clamp((time - (victim ? 1.41 : 0)) / duration)
+    dust += dt
+    for (const { p, a, b, arc, from, to } of movers) {
+      p.position.lerpVectors(a, b, smooth(t))
+      const lift = arc ? 4 * 5.3 * t * (1 - t) : 0
+      p.position.z += lift
+      const sh = p.userData.shadow
+      sh.position.copy(p.position)
+      sh.position.z = 1.332
+      sh.scale.setScalar(1 / (1 + lift))
+      if (!arc && dust > 0.05) burst(p.position, 3)
+      if (t === 1) {
+        burst(b, arc ? 38 : 18)
+        W.troops.delete(from)
+        W.troops.set(to, p)
+        if (promotion) {
+          W.remove(p)
+          W.piece(to, promotion)
+        }
+      }
+    }
+    if (dust > 0.05) dust = 0
+    W.shadows()
+    if (t === 1)
+      sound(
+        'impact',
+        movers.some((m) => m.arc) ? 0.93 : 0.47,
+        0.82 + Math.random() * 0.18,
+      )
+    return t === 1
+  }
+}
+export function resetEffects() {
+  fire.visible = false
+  particles.forEach((p) => (p.visible = false))
+}
