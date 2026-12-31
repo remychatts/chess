@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the twelve piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the thirteen piece portraits and the board. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -74,11 +74,17 @@ Nico stands about 64 mm tall on the shared 30 mm base. Edit the **White bishop �
 
 Annabeth stands about 73 mm tall on the shared 30 mm base. Edit the **White queen • Annabeth** collection in the twelfth scene to update her on d1.
 
+## White king · Percy
+
+![Ivory Percy stands with his feet planted wide, chin raised and Riptide angled down. A gold crown and trident mark him as the son of Poseidon.](white-king.png)
+
+Percy stands about 85 mm tall to the tip of his crown on the shared 30 mm base. Edit the **White king • Percy** collection in the thirteenth scene to update him on e1.
+
 ## Board
 
-![Annabeth, Hazel, Nico, winged horses, onagers and centaurs facing the full obsidian army](board.png)
+![Percy, Annabeth, Hazel, Nico, winged horses, onagers and centaurs facing the full obsidian army](board.png)
 
-The board has 45 mm squares. All 16 black pieces, eight white pawns, two white rooks, two white knights, both white bishops and the white queen are in their starting positions.
+The board has 45 mm squares. All 32 pieces are in their starting positions.
 
 ## Concept art
 
