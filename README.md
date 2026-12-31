@@ -1,6 +1,6 @@
 # Percy Jackson chess set
 
-[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the eleven piece portraits and the board. Press F12 to render the active scene.
+[Open the Blender file](chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the twelve piece portraits and the board. Press F12 to render the active scene.
 
 ## Black pawn · Cyclops
 
@@ -68,11 +68,17 @@ Hazel stands about 64 mm tall on the shared 30 mm base. Edit the **White bishop 
 
 Nico stands about 64 mm tall on the shared 30 mm base. Edit the **White bishop • Nico** collection in the eleventh scene to update him on f1.
 
+## White queen · Annabeth
+
+![Ivory Annabeth wearing a gold laurel crown and an owl emblem, holding a bronze dagger at her side](white-queen.png)
+
+Annabeth stands about 73 mm tall on the shared 30 mm base. Edit the **White queen • Annabeth** collection in the twelfth scene to update her on d1.
+
 ## Board
 
-![Hazel, Nico, winged horses, onagers and centaurs facing the full obsidian army](board.png)
+![Annabeth, Hazel, Nico, winged horses, onagers and centaurs facing the full obsidian army](board.png)
 
-The board has 45 mm squares. All 16 black pieces, eight white pawns, two white rooks, two white knights and both white bishops are in their starting positions.
+The board has 45 mm squares. All 16 black pieces, eight white pawns, two white rooks, two white knights, both white bishops and the white queen are in their starting positions.
 
 ## Concept art
 
