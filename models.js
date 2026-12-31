@@ -29,12 +29,20 @@ const palette = {
   'Champagne pearl': 0xffe1ac,
   Alabaster: 0xfff6e2,
   'Smoky quartz': 0xff7711,
-  'Obsidian • Polished': 0x23212c,
-  'Obsidian • Carved': 0x302c36,
-  'Obsidian • Relief': 0x393640,
+  'Obsidian • Polished': 0x11121a,
+  'Obsidian • Carved': 0x1b1b24,
+  'Obsidian • Relief': 0x24232e,
   Jet: 0x141018,
   Recess: 0x080608,
 }
+// Keep the sculptor's finish separate from the pigment. Zero leaves the
+// alabaster, inlays and deep recesses on the original lighting model.
+const polish = {
+  'Obsidian • Polished': 255,
+  'Obsidian • Carved': 130,
+  'Obsidian • Relief': 185,
+}
+
 // Gzipped indexed mesh. Each vertex stores three unsigned shorts, a signed
 // normal and a palette index. Decode once, sharing geometry across the army.
 export async function model(key) {
@@ -49,13 +57,20 @@ export async function model(key) {
     new TextDecoder().decode(bytes.subarray(0, start)),
   )
   const colors = materials.map((m) => new T.Color(palette[m] ?? 0xffffff))
+  const finishes = materials.map((m) => polish[m] ?? 0)
+  const finish =
+    keys.includes(key) || key.startsWith('portrait')
+      ? new Uint8Array(count)
+      : null
   const data = new DataView(buffer),
     pos = new Float32Array(count * 3),
     normal = new Int8Array(count * 3),
     color = new Uint8Array(count * 3)
   for (let i = 0; i < count; i++) {
     const offset = start + i * 10,
-      c = colors[bytes[offset + 9]]
+      material = bytes[offset + 9],
+      c = colors[material]
+    if (finish) finish[i] = finishes[material]
     for (let k = 0; k < 3; k++) {
       pos[i * 3 + k] = lo[k] + scale[k] * data.getUint16(offset + k * 2, true)
       normal[i * 3 + k] = data.getInt8(offset + 6 + k)
@@ -66,6 +81,7 @@ export async function model(key) {
   g.setAttribute('position', new T.BufferAttribute(pos, 3))
   g.setAttribute('normal', new T.BufferAttribute(normal, 3, true))
   g.setAttribute('color', new T.BufferAttribute(color, 3, true))
+  if (finish) g.setAttribute('polish', new T.BufferAttribute(finish, 1, true))
   const Index = count > 65535 ? Uint32Array : Uint16Array
   g.setIndex(
     new T.BufferAttribute(new Index(buffer.slice(start + 10 * count)), 1),
@@ -99,7 +115,56 @@ export function stone(texture, figure = false) {
  diffuseColor.rgb*=clamp((grain-.8)*${figure ? '0.72' : '1.48'}+1.,.36,1.23);
  `,
     )
+    if (figure) applyObsidian(shader)
   }
   mat.customProgramCacheKey = () => String(figure)
   return mat
+}
+
+// Approximate the reflected sky and a bright horizon without a cube map.
+// The reflection stays fixed in world space as the sculpture turns.
+function applyObsidian(shader) {
+  shader.vertexShader =
+    'attribute float polish; varying float vPolish;\n' +
+    shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `
+      #include <begin_vertex>
+      vPolish = polish;
+    `,
+    )
+  shader.fragmentShader =
+    'varying float vPolish;\n' +
+    shader.fragmentShader
+      .replace(
+        '#include <lights_phong_fragment>',
+        `
+      #include <lights_phong_fragment>
+      if (vPolish > 0.) {
+        material.specularShininess = mix(40., 240., vPolish * vPolish);
+        material.specularColor = vec3(.042);
+      }
+    `,
+      )
+      .replace(
+        '#include <envmap_fragment>',
+        `
+      #include <envmap_fragment>
+      if (vPolish > 0.) {
+        vec3 eye = normalize(vViewPosition);
+        vec3 r = inverseTransformDirection(reflect(-eye, normal), viewMatrix);
+        float edge = 1. - clamp(dot(normal,eye),0.,1.);
+        float fresnel = .042 + .958 * pow(edge,5.);
+        float blur = mix(.24,.045,vPolish);
+        float horizon = smoothstep(.14-blur,.14+blur,r.z);
+        vec3 sky = mix(vec3(.115,.105,.10),vec3(.34,.46,.68),horizon);
+        sky *= 1. - .75 * smoothstep(.18,.85,r.z);
+        float rim = dot(r.xy, normalize(vec2(-.82,-.57)));
+        sky += vec3(.64,.78,1.) * smoothstep(.94-blur,.995,rim);
+        float glint = dot(r,normalize(vec3(.72,-.52,.46)));
+        sky += vec3(1.3,1.55,1.85) * smoothstep(.94-blur*.46,.98,glint);
+        outgoingLight += sky * fresnel * vPolish * clamp(grain+.16,.55,1.);
+      }
+    `,
+      )
 }
