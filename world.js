@@ -16,6 +16,7 @@ renderer.shadowMap.autoUpdate = false
 export const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(34, 1, 0.25, 280)
 camera.up.set(0, 0, 1)
+const dusk = new T.Color(0x101831)
 scene.background = new T.Color(0xc6d9ef)
 scene.fog = new T.FogExp2(0xd5deff, 0.005)
 const sun = new T.DirectionalLight(0xffdfaf, 2.58)
@@ -239,7 +240,7 @@ export function pick(x, y, targets) {
   if (hit) return [...troops].find(([, p]) => p === hit.object)[0]
   return s
 }
-export const view = { angle: 0, zoom: 1 }
+export const view = { angle: 0, zoom: 1, finale: 0 }
 let angle = 0,
   zoom = 1,
   ratio = Math.min(devicePixelRatio, 2)
@@ -356,14 +357,17 @@ export function draw(dt, time, active = true) {
   const d = Math.max(innerHeight < 650 ? 50 : 45, 48 / camera.aspect + 8) / zoom
   camera.zoom = 1 / (1 + 0.22 * Math.sin(angle * 2) ** 2)
   camera.updateProjectionMatrix()
-  scene.fog.density = 0.21 / d
-  const pitch = 0.66
+  scene.fog.density = (0.21 + 0.65 * view.finale) / d
+  scene.fog.color.setHex(0xd5deff).lerp(dusk, view.finale)
+  scene.background.setHex(0xc6d9ef).lerp(dusk, view.finale)
+  const pitch = 0.66 - 0.29 * view.finale
+  const target = 1.25 + 3.1 * view.finale
   camera.position.set(
     Math.sin(angle) * d * Math.cos(pitch),
     -Math.cos(angle) * d * Math.cos(pitch),
-    1.25 + d * Math.sin(pitch),
+    target + d * Math.sin(pitch),
   )
-  camera.lookAt(0, 0, 1.25)
+  camera.lookAt(0, 0, target)
   mist.forEach(
     (m, i) =>
       (m.position.z = m.userData.base + 0.85 * Math.sin(time * 0.23 + i)),

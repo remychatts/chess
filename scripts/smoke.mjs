@@ -8,6 +8,17 @@ const b = await chromium.launch({
 const p = await b.newPage({ viewport: { width: 1280, height: 850 } })
 p.on('pageerror', console.error)
 await p.addInitScript(() => {
+  // Count the synthesized, one-second crash and firework buffers.
+  const start = AudioBufferSourceNode.prototype.start
+  window.booms = 0
+  AudioBufferSourceNode.prototype.start = function (...args) {
+    if (
+      this.buffer?.duration === 1 &&
+      this.buffer.getChannelData(0).some(Math.abs)
+    )
+      window.booms++
+    return start.apply(this, args)
+  }
   const raf = window.requestAnimationFrame
   window.requestAnimationFrame = (f) => {
     if (f.name === 'frame') window.next = f
@@ -54,6 +65,24 @@ const status = await p.evaluate(async () => {
   }
   for (const s of ['e2', 'e4', 'd7', 'd5', 'e4', 'd5']) {
     tap(s)
+    if (s === 'd5' && W.troops.has('d5')) {
+      const pawn = W.troops.get('e4'),
+        victim = W.troops.get('d5')
+      tick(3)
+      if (
+        pawn.position.equals(W.place('e4')) ||
+        !victim.position.equals(W.place('d5'))
+      )
+        throw Error('Slider must approach before the hatch opens')
+      tick(3)
+      const stop = pawn.position.clone()
+      tick(7)
+      if (!pawn.position.equals(stop) || victim.position.z >= 1.32)
+        throw Error('Slider must wait for the victim to fall')
+      tick(6)
+      if (W.troops.has('d5') || pawn.position.equals(stop))
+        throw Error('Final slide must follow hatch closure')
+    }
     tick(32)
     W.scene.updateMatrixWorld(true)
   }
@@ -66,10 +95,82 @@ const status = await p.evaluate(async () => {
   const before = document.getElementById('status').textContent
   tick(100)
   click('pause')
-  tick(700)
+  for (let i = 0; i < 700 && !W.view.finale; i++) tick(1)
+  const king = W.troops.get('e8')
+  if (!W.view.finale || king.position.z < 1.9)
+    throw Error('Missing king impact')
+  tick(10)
+  const visibleShells = () => {
+    let count = 0
+    W.scene.traverseVisible((obj) => {
+      if (obj.isLineSegments) count++
+    })
+    return count
+  }
+  const playing = window.booms
+  if (!visibleShells() || playing < 2) throw Error('Missing fireworks or boom')
+  const pitch = W.view.finale
+  click('pause')
+  tick(30)
+  if (pitch !== W.view.finale || playing !== window.booms)
+    throw Error('Finale failed to pause')
+  click('pause')
+  tick(40)
+  if (visibleShells() || window.booms !== 9)
+    throw Error('Expected a crash and eight firework bursts')
+  if (W.view.finale || Math.abs(king.matrixWorld.elements[10]) > 0.001)
+    throw Error('King must remain horizontal after fireworks')
   const end = document.getElementById('status').textContent
   click('play')
-  return [capture, before, end, W.troops.size, W.troops.get('e4')?.userData.key]
+  const result = [
+    capture,
+    before,
+    end,
+    W.troops.size,
+    W.troops.get('e4')?.userData.key,
+  ]
+  click('undo')
+  click('undo')
+  tick(1)
+  for (const square of ['f2', 'f3', 'e7', 'e5', 'g2', 'g4', 'd8', 'h4']) {
+    tap(square)
+    tick(20)
+  }
+  tick(70)
+  const whiteKing = W.troops.get('e1')
+  if (
+    Math.abs(whiteKing.matrixWorld.elements[10]) > 0.001 ||
+    document.getElementById('status').textContent !== 'Black wins · Checkmate'
+  )
+    throw Error('White king should fall in Fool’s Mate')
+  click('demo')
+  click('play')
+  tick(1)
+  if (W.troops.get('e1').position.z !== whiteKing.position.z)
+    throw Error('Returning to match must restore the fallen king')
+  click('undo')
+  if (W.troops.get('e1').position.z !== W.place('e1').z)
+    throw Error('Undo must stand the king back up')
+  const { motion } = await import('./effects.js')
+  const knight = W.troops.get('b1')
+  const target = W.piece('c3', 'a7')
+  const advance = motion({
+    motions: [{ from: 'b1', to: 'c3', arc: true }],
+    captured: 'c3',
+  })
+  advance(0.6, 1)
+  if (knight.position.z < 5 || target.position.z >= 1.32)
+    throw Error('Knight and victim must move together')
+  advance(0.9, 1)
+  if (W.troops.has('c3') || knight.position.z <= 1.32)
+    throw Error('Hatch must close before landing')
+  if (
+    !advance(0.3, 1) ||
+    W.troops.get('c3') !== knight ||
+    !knight.position.equals(W.place('c3'))
+  )
+    throw Error('Knight failed to land')
+  return result
 })
 console.log(status)
 await b.close()

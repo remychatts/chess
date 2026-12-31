@@ -21,7 +21,14 @@ import {
 } from 'lucide'
 import * as W from './world.js'
 import { names, roles } from './models.js'
-import { motion, drift, resetEffects, unlock, level } from './effects.js'
+import {
+  motion,
+  victory,
+  drift,
+  resetEffects,
+  unlock,
+  level,
+} from './effects.js'
 import { Match, opera } from './game.js'
 
 const icons = {
@@ -59,6 +66,9 @@ let selected,
   portrait = null,
   ready = false,
   lastMove = ''
+function kingSquare() {
+  return game.chess.findPiece({ type: 'k', color: game.chess.turn() })[0]
+}
 function select(s) {
   selected = s
   choices = s ? game.chess.moves({ square: s, verbose: true }) : []
@@ -72,11 +82,7 @@ function select(s) {
         !m.captured && !m.isEnPassant(),
       )
   } else if (game.chess.inCheck()) {
-    const king = game.chess
-      .board()
-      .flat()
-      .find((p) => p?.type === 'k' && p.color === game.chess.turn())
-    W.mark(king.square, 0xff4821)
+    W.mark(kingSquare(), 0xff4821)
   }
   update()
 }
@@ -112,11 +118,19 @@ function start(replay) {
   lastMove = ''
   resetEffects()
   W.restore(game.board)
+  if (game.chess.isCheckmate()) victory(kingSquare(), true)
   select()
 }
 function move(input) {
   const plan = game.move(input)
-  animate = motion(plan)
+  const advance = motion(plan)
+  animate = (dt, rate) => {
+    if (!advance(dt, rate)) return false
+    if (!game.chess.isCheckmate()) return true
+    animate = victory(kingSquare())
+    update()
+    return false
+  }
   lastMove = plan.san
   selected = null
   choices = []

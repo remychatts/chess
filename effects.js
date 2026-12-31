@@ -1,3 +1,4 @@
+import { topple, fireworks, clearSky } from './victory.js'
 import * as T from 'three'
 import * as W from './world.js'
 import score from './music.mp3'
@@ -110,32 +111,56 @@ export function motion({ motions, captured, promotion }) {
   const duration = movers.some((m) => m.arc)
     ? 1.32
     : Math.min(1.54, 0.76 + movers[0].a.distanceTo(movers[0].b) * 0.059)
-  let time = 0,
-    closed = !victim,
-    started = false,
-    dust = 0
-  if (victim) {
-    fire.position.copy(at)
-    fire.visible = true
-    sound('scrape', 0.83, 1.35)
-    sound('fire', 1.1)
-    burst(at, 42, true)
+  const { a, b, arc } = movers[0]
+  const slide = victim && !arc
+  const stop = b.clone()
+  if (slide) {
+    // Keep the whole base off the hatch. Approach straight files/ranks
+    // slightly off centre so the victim stays visible behind the attacker.
+    const dx = Math.sign(a.x - b.x),
+      dy = Math.sign(a.y - b.y)
+    const gap = dx && dy ? 1.72 : 2.16
+    stop.x += dx * gap + (dx ? 0 : -Math.sign(b.x) * 0.95)
+    stop.y += dy * gap + (dy ? 0 : -Math.sign(b.y) * 0.95)
   }
+  const approach = slide ? 0.32 + 0.054 * a.distanceTo(stop) : 0
+  const hatchTime = 1.41
+  const finish = slide ? approach + hatchTime : 0
+  const travel = slide ? 0.48 : victim ? hatchTime + 0.32 : duration
+  let time = 0,
+    opened = false,
+    closed = !victim,
+    dust = 0
   return (dt, speed) => {
+    if (!time) {
+      sound('scrape', arc ? 0.28 : 0.9, (1.18 / duration) * speed)
+      for (const { a } of movers) burst(a, 12)
+    }
     time += dt
-    if (!closed) {
-      const fall = clamp((time - 0.15) / 0.84)
+    const elapsed = time - approach
+    if (!closed && elapsed >= 0) {
+      if (!opened) {
+        opened = true
+        fire.position.copy(at)
+        fire.visible = true
+        sound('scrape', 0.83, 1.35)
+        sound('fire', 1.1)
+        burst(at, 42, true)
+      }
+      const fall = clamp((elapsed - 0.15) / 0.84)
       W.hatch(
         captured,
-        1.57 * smooth(clamp(time / 0.4)) * smooth(clamp((1.41 - time) / 0.46)),
+        1.57 *
+          smooth(clamp(elapsed / 0.4)) *
+          smooth(clamp((hatchTime - elapsed) / 0.46)),
       )
       victim.position.z = at.z - 10 * fall * fall
       victim.rotation.x = fall * 0.56
       victim.userData.shadow.visible = false
-      flame.intensity = 85 * Math.sin(Math.PI * clamp(time / 1.41))
+      flame.intensity = 85 * Math.sin(Math.PI * clamp(elapsed / hatchTime))
       glow.material.opacity = flame.intensity / 110
-      if (time < 1) burst(at, 2, true)
-      if (time >= 1.41) {
+      if (elapsed < 1) burst(at, 2, true)
+      if (elapsed >= hatchTime) {
         W.remove(victim)
         W.troops.delete(captured)
         closed = true
@@ -143,26 +168,29 @@ export function motion({ motions, captured, promotion }) {
         sound('impact', 0.45, 1.1)
         burst(at, 22)
       }
-      W.shadows()
-      if (!closed) return false
+      if (slide && closed) sound('scrape', 0.58, 1.8 * speed)
     }
-    if (!started) {
-      started = true
-      sound('scrape', movers[0].arc ? 0.28 : 0.9, (1.18 / duration) * speed)
-      for (const { a } of movers) burst(a, 12)
-    }
-    const t = clamp((time - (victim ? 1.41 : 0)) / duration)
+    const approaching = slide && !closed
+    const t = approaching
+      ? clamp(time / approach)
+      : clamp((time - finish) / travel)
+    const landed = !approaching && t === 1
     dust += dt
     for (const { p, a, b, arc, from, to } of movers) {
-      p.position.lerpVectors(a, b, smooth(t))
+      p.position.lerpVectors(
+        slide && closed ? stop : a,
+        approaching ? stop : b,
+        smooth(t),
+      )
       const lift = arc ? 4 * 5.3 * t * (1 - t) : 0
       p.position.z += lift
       const sh = p.userData.shadow
       sh.position.copy(p.position)
       sh.position.z = 1.332
       sh.scale.setScalar(1 / (1 + lift))
-      if (!arc && dust > 0.05) burst(p.position, 3)
-      if (t === 1) {
+      if (!arc && !(approaching && t === 1) && dust > 0.05) burst(p.position, 3)
+      if (landed) {
+        p.position.copy(b)
         burst(b, arc ? 38 : 18)
         W.troops.delete(from)
         W.troops.set(to, p)
@@ -174,16 +202,76 @@ export function motion({ motions, captured, promotion }) {
     }
     if (dust > 0.05) dust = 0
     W.shadows()
-    if (t === 1)
+    if (landed)
       sound(
         'impact',
         movers.some((m) => m.arc) ? 0.93 : 0.47,
         0.82 + Math.random() * 0.18,
       )
-    return t === 1
+    return landed
   }
 }
 export function resetEffects() {
+  clearSky()
   fire.visible = false
   particles.forEach((p) => (p.visible = false))
+}
+
+// Shape a short crack and a low, rolling tail through the effects mixer.
+function boom(volume = 0.6) {
+  const length = ctx.sampleRate
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate)
+  const samples = buffer.getChannelData(0)
+  let rumble = 0
+  const pitch = 55 + Math.random() * 30
+  for (let i = 0; i < length; i++) {
+    const t = i / length
+    const noise = Math.random() * 2 - 1
+    rumble += 0.035 * (noise - rumble)
+    samples[i] =
+      volume *
+      (noise * Math.exp(-60 * t) +
+        2 * rumble * Math.exp(-5 * t) +
+        0.5 *
+          Math.sin(2 * Math.PI * pitch * t * (1 - 0.4 * t)) *
+          Math.exp(-9 * t))
+  }
+  const source = ctx.createBufferSource()
+  source.buffer = buffer
+  source.connect(gain)
+  source.start()
+}
+export function victory(square, settled = false) {
+  const { pose, impact } = topple(square)
+  const flat = Math.PI / 2
+  if (settled) {
+    pose(flat)
+    return null
+  }
+  let time = 0,
+    crashed = false
+  sound('scrape', 0.9, 0.7)
+  return (dt) => {
+    time += dt
+    const after = time - 1.25
+    if (after < 0) {
+      const t = time / 1.25
+      pose(flat * t ** 3 + 0.06 * Math.sin(3 * Math.PI * t) * (1 - t))
+      return false
+    }
+    if (!crashed) {
+      crashed = true
+      sound('impact', 1.25, 0.61)
+      boom(0.95)
+      burst(impact, 64)
+      burst(impact, 44, true)
+    }
+    if (after < 0.5)
+      pose(flat - 0.16 * Math.abs(Math.sin(13 * after)) * Math.exp(-6 * after))
+    else if (after - dt < 0.5) pose(flat)
+    W.view.finale =
+      smooth(clamp(after / 1.15)) * smooth(clamp((5.35 - after) / 0.95))
+    fireworks(after - 0.6, boom)
+    return after >= 5.35
+  }
 }
