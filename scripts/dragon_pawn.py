@@ -36,7 +36,8 @@ scene.collection.children.link(studio)
 # Retain the set's other portraits, and share the queen's turned foot geometry.
 with bpy.data.libraries.load(str(SET_FILE)) as (source, target):
     target.scenes = [name for name in source.scenes if name != PAWN_SCENE]
-queen = bpy.data.scenes[QUEEN_SCENE].collection.children['White queen • Elven sorceress']
+queen_scene = bpy.data.scenes[QUEEN_SCENE]
+queen = queen_scene.collection.children['White queen • Elven sorceress']
 queen_base = queen.children['01 • Turned pedestal']
 base = bpy.data.collections.new('Bunny | 30 mm pedestal')
 pawn.children.link(base)
@@ -50,28 +51,15 @@ def move_to(obj, collection):
     collection.objects.link(obj)
     return obj
 
-def material(name, color, roughness=.35, subsurface=0, coat=0):
-    mat = bpy.data.materials.new(name)
-    mat.diffuse_color = (*color, 1)
-    mat.use_nodes = True
-    shader = mat.node_tree.nodes.get('Principled BSDF')
-    shader.inputs['Base Color'].default_value = mat.diffuse_color
-    shader.inputs['Roughness'].default_value = roughness
-    shader.inputs['Coat Weight'].default_value = coat
-    shader.inputs['Coat Roughness'].default_value = .19
-    shader.inputs['Subsurface Weight'].default_value = subsurface
-    mat.roughness = roughness
-    return mat
+ivory = bpy.data.materials['Glazed ivory porcelain']
+pearl = bpy.data.materials['Pearl highlight']
+cobalt = bpy.data.materials['Cobalt enamel']
+gold = bpy.data.materials['Polished antique gold']
+sapphire = bpy.data.materials['Faceted sapphire']
+amethyst = bpy.data.materials['Amethyst limbal ring']
+pupil = bpy.data.materials['Black violet pupil']
+crease = bpy.data.materials['Warm face accents']
 
-ivory = material('Ivory porcelain', (.89, .80, .65), .25, subsurface=.055, coat=.24)
-cream = material('Cream porcelain', (.96, .89, .76), .35, subsurface=.05)
-rose = material('Ear glaze • dusty rose', (.56, .24, .21), .37, subsurface=.045)
-nose_glaze = material('Nose glaze • mauve', (.31, .105, .105), .32)
-eye = material('Eyes • smoky quartz', (.021, .011, .012), .16, coat=.31)
-rim = material('Eye rim • biscuit porcelain', (.69, .53, .387), .39)
-line = material('Incised details', (.24, .12, .075), .36)
-stage = material('Studio • warm slate', (.30, .29, .27), .57)
-whisker = material('Whiskers • matte cream', (.87, .74, .58), .48)
 
 def finish(obj, name, mat, collection=sculpt):
     obj.name = name
@@ -154,10 +142,10 @@ rabbit.data.materials.append(ivory)
 for face in rabbit.data.polygons:
     face.use_smooth = True
 
-oval('Cotton tail', (-.27, 1.09, 1.55), (.35, .36, .36), cream, rotation=(.24, 0, 0))
-oval('Tail curl', (-.31, 1.24, 1.68), (.24, .24, .23), cream)
+oval('Cotton tail', (-.27, 1.09, 1.55), (.35, .36, .36), pearl, rotation=(.24, 0, 0))
+oval('Tail curl', (-.31, 1.24, 1.68), (.24, .24, .23), pearl)
 
-# Each ear follows a curved axis and has an inset oval glaze on its front.
+# Each ear follows a curved axis with a pearl inset and a fine gilt outline.
 def ear(name, points, width, depth):
     p = [Vector(co) for co in points]
     def surface(t, a, offset=0):
@@ -176,19 +164,24 @@ def ear(name, points, width, depth):
     mesh(name, verts, faces, ivory)
     glaze_vertices = [surface(.55, 0, .004)]
     glaze_faces = []
+    def inset(angle, radius, offset):
+        t = .55 + .355 * radius * cos(angle)
+        a = .96 * radius * sin(angle) * (.8 + .28*t)
+        return surface(t, a, offset)
+
     for ring in range(1, 14):
         for j in range(cols):
-            angle = 2*pi*j/cols
-            t = .55 + .355 * ring/13 * cos(angle)
-            a = .96 * ring/13 * sin(angle) * (.8 + .28*t)
-            glaze_vertices.append(surface(t, a, .004))
+            glaze_vertices.append(inset(2*pi*j/cols, ring/13, .004))
     for j in range(cols):
         glaze_faces.append((0, 1+j, 1+(j+1)%cols))
     for i in range(12):
         for j in range(cols):
             a, b = 1+i*cols, 1+(i+1)*cols
             glaze_faces.append((a+j, b+j, b+(j+1)%cols, a+(j+1)%cols))
-    mesh(name + ' • rose inset', glaze_vertices, [tuple(reversed(f)) for f in glaze_faces], rose)
+    mesh(name + ' • pearl inset', glaze_vertices, [tuple(reversed(f)) for f in glaze_faces], pearl)
+    trim = [inset(2*pi*j/cols, radius, .006) for radius in (.95, 1) for j in range(cols)]
+    trim_faces = [(j, (j+1)%cols, cols+(j+1)%cols, cols+j) for j in range(cols)]
+    mesh(name + ' • gilt edging', trim, trim_faces, gold)
 
 ear('Near ear • angled outward', [(-.29,-.48,2.92), (-.65,-.44,3.47), (-.87,-.36,4.26), (-1.02,-.19,4.31)], .26, .14)
 ear('Far ear • upright', [(.29,-.39,2.98), (.40,-.33,3.54), (.58,-.18,4.43), (.61,-.12,4.56)], .22, .125)
@@ -196,30 +189,59 @@ ear('Far ear • upright', [(.29,-.39,2.98), (.40,-.33,3.54), (.58,-.18,4.43), (
 for side in [-1, 1]:
     yaw = side * 1.02
     oval('Sculpted eye surround', (side*.475, -.968, 2.662),
-         (.231, .083, .249), rim, rotation=(.18, 0, yaw))
-    oval('Polished eye', (side*.500, -.994, 2.67),
-         (.185, .088, .207), eye, rotation=(.18, 0, yaw))
-    oval('Cream muzzle', (side*.151,-1.285,2.272), (.229,.183,.169), cream, rotation=(0,side*.10,side*.14))
+         (.231, .083, .249), ivory, rotation=(.18, 0, yaw))
+    oval('Amethyst eye glaze', (side*.500, -.994, 2.67),
+         (.185, .088, .207), amethyst, rotation=(.18, 0, yaw))
+    oval('Violet pupil', (side*.549, -1.025, 2.679),
+         (.129, .053, .150), pupil, rotation=(.18, 0, yaw))
+    oval('Pearl muzzle', (side*.151,-1.285,2.272), (.229,.183,.169), pearl, rotation=(0,side*.10,side*.14))
     for i in range(3):
         oval('Whisker follicle', (side*(.144+.055*i), -1.446+.021*i, 2.276+.028*(i%2)),
-             (.013,.009,.013), rim)
+             (.013,.009,.013), ivory)
         stroke('Fine whisker', [(side*.23,-1.43,2.28+.035*i),
                                 (side*.47,-1.46,2.27+.072*i),
                                 (side*(.68+.032*i),-1.40,2.23+.112*i)],
-               .009, whisker, tapered=True)
+               .009, pearl, tapered=True)
     for offset in [-.057, .065]:
         x = side*.34+offset
         stroke('Incised toe', [(x,-1.085,1.067), (x,-1.065,1.105), (x,-1.025,1.13)],
-               .009, rim, tapered=True)
+               .009, ivory, tapered=True)
 # A softened heart shape gives the nose a rabbit's small inverted triangle.
 nose = mesh('Heart-shaped nose', [
     (-.14,-1.42,2.417), (-.089,-1.453,2.463), (0,-1.46,2.448),
     (.089,-1.453,2.463), (.14,-1.42,2.417), (0,-1.477,2.331),
     (0,-1.54,2.421), (0,-1.343,2.405)
-], [((i+1)%6, i, 6) for i in range(6)] + [(i,(i+1)%6,7) for i in range(6)], nose_glaze)
+], [((i+1)%6, i, 6) for i in range(6)] + [(i,(i+1)%6,7) for i in range(6)], crease)
 rounding = nose.modifiers.new('Rounded nose', 'SUBSURF')
 rounding.levels = rounding.render_levels = 2
-stroke('Mouth', [(0,-1.459,2.361),(0,-1.445,2.258),(0,-1.414,2.226)], .012, line, tapered=True)
+stroke('Mouth', [(0,-1.459,2.361),(0,-1.445,2.258),(0,-1.414,2.226)], .012, crease, tapered=True)
+
+# Fit the collar to the fused sculpture, with gilt hems and a sapphire clasp.
+def collar_surface(angle, edge, clearance):
+    direction = Vector((sin(angle), -cos(angle), 0))
+    center = Vector((0, -.25, 2.29 - .29*cos(angle) + edge))
+    hit, point, _, _ = rabbit.ray_cast(center + 2*direction - rabbit.location, -direction)
+    if not hit:
+        raise RuntimeError('Collar cross-section missed the bunny sculpture')
+    return point + rabbit.location + clearance*direction
+
+
+segments = 96
+bands = (-.103, -.090, -.048, 0, .048, .090, .103)
+vertices = [collar_surface(2*pi*j/segments, edge, .016)
+            for edge in bands for j in range(segments)]
+faces = [(k*segments+j, k*segments+(j+1)%segments,
+          (k+1)*segments+(j+1)%segments, (k+1)*segments+j)
+         for k in range(len(bands)-1) for j in range(segments)]
+collar = mesh('Cobalt collar with gilt hems', vertices, faces, cobalt)
+collar.data.materials.append(gold)
+for face in collar.data.polygons:
+    face.material_index = int(face.index // segments in (0, len(bands)-2))
+shell = collar.modifiers.new('Enamel thickness', 'SOLIDIFY')
+shell.thickness = .025
+clasp = collar_surface(0, 0, .023)
+oval('Gilt clasp setting', clasp, (.117, .038, .127), gold)
+oval('Sapphire clasp', clasp + Vector((0,-.035,0)), (.072, .036, .084), sapphire)
 
 # The queen's gown covers the top of her foot, so give the bunny a seat.
 bpy.ops.mesh.primitive_cylinder_add(vertices=144, radius=1.19, depth=.05,
@@ -234,9 +256,23 @@ for obj in sculpt.objects:
 def point_at(obj, point):
     obj.rotation_euler = (Vector(point)-obj.location).to_track_quat('-Z','Y').to_euler()
 
-bpy.ops.mesh.primitive_plane_add(size=200, location=(0,0,-.012))
-finish(bpy.context.object, 'Slate backdrop', stage, studio)
-bpy.ops.object.camera_add(location=(-13.4, -12.8, 6.65))
+# Use the same neutral sweep and porcelain lighting as the queen and rook.
+source_height = 7.3
+portrait_scale = 5.0 / source_height
+for source in queen_scene.camera.users_collection[0].objects:
+    if source.type == 'CAMERA':
+        continue
+    obj = source.copy()
+    studio.objects.link(obj)
+    if obj.type == 'LIGHT':
+        obj.data = source.data.copy()
+        obj.location *= portrait_scale
+        obj.data.energy *= portrait_scale**2
+        obj.data.size *= portrait_scale
+        if obj.data.shape == 'RECTANGLE':
+            obj.data.size_y *= portrait_scale
+scene.world = queen_scene.world
+bpy.ops.object.camera_add(location=(-8.1, -15.5, 6.15))
 camera = move_to(bpy.context.object, studio)
 camera.name = 'Bunny portrait'
 camera.data.type = 'ORTHO'
@@ -244,28 +280,11 @@ camera.data.ortho_scale = 5.9
 point_at(camera, (0,0,2.46))
 scene.camera = camera
 
-def softbox(name, pos, power, size, color):
-    data = bpy.data.lights.new(name,'AREA')
-    data.energy = power
-    data.shape = 'DISK'
-    data.size = size
-    data.color = color
-    light = bpy.data.objects.new(name,data)
-    studio.objects.link(light)
-    light.location = pos
-    point_at(light, (0,0,2.1))
-
-softbox('Key • warm softbox',(-4,-5,7),620,4.0,(1,.88,.75))
-softbox('Fill • cool softbox',(4,-3,4),310,4.0,(.69,.84,1))
-softbox('Rim • golden softbox',(-1,3,6),800,3.4,(1,.81,.58))
-scene.world = bpy.data.worlds.new('Studio ambience')
-scene.world.use_nodes = True
-scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.19,.25,.29,1)
-scene.world.node_tree.nodes['Background'].inputs[1].default_value = .28
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 32 if DRAFT else 144
-scene.cycles.adaptive_threshold = .015
+scene.cycles.samples = 20 if DRAFT else 96
+scene.cycles.adaptive_threshold = .025
 scene.cycles.use_denoising = False
+scene.view_settings.view_transform = queen_scene.view_settings.view_transform
 scene.render.resolution_x = 480 if DRAFT else 960
 scene.render.resolution_y = 600 if DRAFT else 1200
 scene.render.image_settings.file_format = 'PNG'
@@ -286,6 +305,10 @@ if DRAFT:
     scratch.mkdir(exist_ok=True)
     scene.render.filepath = str(scratch / 'dragon-pawn-draft.png')
 else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from dragon_board import refresh_board_piece
+
+    refresh_board_piece(scene, pawn)
     bpy.context.preferences.filepaths.save_version = 0
     # Blender won't save over a file opened as an append library.
     with NamedTemporaryFile(dir=SET_FILE.parent, suffix='.blend', delete=False) as temp:

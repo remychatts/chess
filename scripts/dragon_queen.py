@@ -701,6 +701,10 @@ else:
     if set_file.exists():
         with bpy.data.libraries.load(str(set_file)) as (source, target):
             target.scenes = [name for name in source.scenes if name != scene.name]
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from dragon_board import refresh_board_piece
+
+    refresh_board_piece(scene, queen)
     bpy.context.preferences.filepaths.save_version = 0
     # Blender won't save over a file opened as an append library.
     with NamedTemporaryFile(dir=set_file.parent, suffix=".blend", delete=False) as temp:

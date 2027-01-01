@@ -416,6 +416,10 @@ if DRAFT:
     scratch.mkdir(exist_ok=True)
     scene.render.filepath = str(scratch / "dragon-rook-draft.png")
 else:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from dragon_board import refresh_board_piece
+
+    refresh_board_piece(scene, rook)
     bpy.context.preferences.filepaths.save_version = 0
     # Save beside the source before replacing the file open as an append library.
     with NamedTemporaryFile(dir=SET_FILE.parent, suffix=".blend", delete=False) as temp:
