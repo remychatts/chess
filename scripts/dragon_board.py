@@ -21,6 +21,10 @@ PIECES = {
     'Queen': ('White queen • Elven sorceress', ['d1'], 180),
     'King': ('White king • Poseidon', ['e1'], 180),
 }
+BISHOPS = (
+    ('White bishop · Porcelain dragon', 'White bishop • Porcelain dragon', 'c1'),
+    ('White bishop · Cobalt dragon', 'White bishop • Cobalt dragon', 'f1'),
+)
 SQUARE = 4.5  # 45 mm, matching the Percy Jackson tabletop board
 
 
@@ -118,13 +122,18 @@ def make_board():
             text.materials.append(gold)
             add_object(text.name, text, (x, y, -.051), board)
 
-    for role, (collection_name, squares, turn) in PIECES.items():
-        portrait = bpy.data.scenes[f'White {role.lower()} • Dragon and magic set']
+    portraits = [(f'White {role.lower()}', collection, squares, turn)
+                 for role, (collection, squares, turn) in PIECES.items()]
+    portraits.extend((name, collection, [square], 180)
+                     for name, collection, square in BISHOPS
+                     if bpy.data.scenes.get(f'{name} • Dragon and magic set'))
+    for name, collection_name, squares, turn in portraits:
+        portrait = bpy.data.scenes[f'{name} • Dragon and magic set']
         piece = portrait.collection.children[collection_name]
         for square in squares:
             x = (ascii_lowercase.index(square[0])-3.5)*SQUARE
             y = (int(square[1])-4.5)*SQUARE
-            obj = add_object(f'{square} • White {role.lower()}', None, (x, y, 0), lineup)
+            obj = add_object(f'{square} • {name}', None, (x, y, 0), lineup)
             obj.rotation_euler.z = radians(turn)
             obj.instance_type = 'COLLECTION'
             obj.instance_collection = piece
