@@ -188,9 +188,9 @@ The enchantress stands about 60 mm tall on the shared 30 mm pedestal. Edit **Whi
 
 ### White bishops · Porcelain and cobalt dragons
 
-![Snow-white porcelain dragon with glacier-blue eyes, raised wings and a curled tail](docs/images/dragon-bishop-porcelain.png)
+![Snow-white porcelain dragon with glacier-blue eyes, a raised chest and outstretched scalloped wings](docs/images/dragon-bishop-porcelain.png)
 
-![Cobalt-backed dragon with a porcelain throat and wing membranes, amber eyes and a curled tail](docs/images/dragon-bishop-cobalt.png)
+![Cobalt-backed dragon with amber eyes, a porcelain throat and a curled tail ending in a fan of fins](docs/images/dragon-bishop-cobalt.png)
 
 The porcelain dragon starts on c1 and the cobalt dragon on f1. Both stand about 58 mm tall on the shared 30 mm pedestal. Each portrait has a **Bishop back and wing inspection** camera. Run `blender -b -P scripts/dragon_bishop.py` from the repository root to regenerate the two bishops and their portraits.
 

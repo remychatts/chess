@@ -136,35 +136,41 @@ def sculpt(piece, white, pearl):
     wings = collection("04 • Wings and tail fins", piece)
 
     masses = [
-        oval("Long torso", (0,.25,2.77), (.61,1.04,.61), white, body_group, (0,1,-.19)),
-        oval("Shoulder and breast", (0,-.38,2.82), (.64,.54,.69), white, body_group),
-        sweep("Upright curved neck", [(0,-.32,2.81),(0,-.51,3.2),(0,-.50,3.86),(0,-.81,4.37)],
-              (.54,.53,.34,.39), white, body_group, .92),
-        oval("Sloping brow and cheekbones", (0,-.77,4.34), (.65,.68,.51), white, body_group, (0,1,.22)),
-        oval("Wedge muzzle", (0,-1.26,4.22), (.43,.48,.27), white, body_group, (0,1,.14)),
-        oval("Lower jaw", (0,-1.19,4.09), (.43,.48,.20), white, body_group),
-        sweep("First tail sweep", [(0,.85,2.65),(.11,1.3,2.52),(.46,1.65,2.01),(.84,1.76,1.92)],
-              (.39,.32,.24,.18), white, body_group),
-        sweep("Rising tail tip", [(.73,1.73,1.93),(1.19,1.88,1.83),(1.72,1.52,2.08),(1.87,1.21,2.60)],
-              (.19,.15,.10,.032), white, body_group),
+        oval("Long torso", (0,.28,2.82), (.67,1.13,.66), white, body_group, (0,1,-.20)),
+        oval("Barrel chest", (0,-.35,2.96), (.77,.71,.84), white, body_group),
+        sweep("Arched neck", [(0,-.37,3.01),(0,-.74,3.56),(0,-.54,4.14),(0,-.81,4.78)],
+              (.71,.59,.47,.55), white, body_group, .99),
+        oval("Broad crown", (0,-.83,4.78), (.80,.77,.56), white, body_group, (0,1,.13)),
+        oval("Short muzzle", (0,-1.29,4.62), (.59,.52,.30), white, body_group),
+        oval("Chin", (0,-1.21,4.48), (.56,.51,.23), white, body_group),
+        sweep("First tail sweep", [(0,.86,2.66),(.12,1.41,2.47),(.45,1.66,2.02),(.84,1.76,1.92)],
+              (.47,.38,.26,.18), white, body_group),
+        sweep("Rising tail tip", [(.73,1.73,1.95),(1.22,1.89,1.76),(1.66,1.38,2.04),(1.99,.86,2.67)],
+              (.20,.16,.093,.018), white, body_group),
     ]
     for side in (-1, 1):
-        x = side*.41
-        shift = side*.07
+        x = side*.54
+        shift = side*.065
         masses.extend([
-            sweep("Straight foreleg", [(x,-.49,2.87),(x*1.17,-.55,2.42),
-                  (x*1.25,-.60+shift,1.77),(x*1.22,-.70+shift,1.46)],
-                  (.28,.24,.15,.16), white, body_group),
-            sweep("Bent hind leg", [(x,.75,2.78),(x*1.72,.31,2.38),
-                  (x*1.40,.94,1.94),(x*1.22,.69+shift,1.45)],
-                  (.38,.33,.22,.17), white, body_group),
+            oval("Cheek", (x*.77,-1.08,4.61), (.36,.50,.30), white, body_group),
+            sweep("Brow arch", [(side*.16,-1.55,4.91),(side*.35,-1.55,5.09),
+                  (side*.61,-1.37,5.14),(side*.72,-1.01,4.99)],
+                  (.06,.14,.15,.08), white, body_group),
+            oval("Deltoid", (x,-.38,2.90), (.35,.46,.60), white, body_group, (0,1,.31)),
+            sweep("Braced foreleg", [(x,-.46,2.96),(x*1.18,-.44,2.40),
+                  (x*1.13,-.66+shift,1.82),(x*1.10,-.71+shift,1.46)],
+                  (.33,.315,.17,.19), white, body_group),
+            oval("Haunch", (x,.72,2.57), (.39,.50,.56), white, body_group, (0,1,.56)),
+            sweep("Hock", [(x,.55,2.59),(x*1.53,.49,2.25),
+                  (x*1.21,1.16,2.07),(x*1.10,.79+shift,1.45)],
+                  (.39,.34,.205,.18), white, body_group),
         ])
-        for label, y in (("Fore", -.80+shift), ("Hind", .60+shift)):
-            masses.append(oval(f"{label} paw", (x*1.22,y,1.47), (.24,.32,.22), white, body_group))
+        for label, y in (("Fore", -.80+shift), ("Hind", .71+shift)):
+            masses.append(oval(f"{label} paw", (x*1.10,y,1.47), (.27,.34,.23), white, body_group))
             for toe in (-1, 0, 1):
-                tx = x*1.22+toe*.13
+                tx = x*1.10+toe*.15
                 ty = y-.19 + abs(toe)*.037
-                masses.append(oval("Rounded toe", (tx,ty,1.43), (.093,.153,.10), white, body_group))
+                masses.append(oval("Rounded toe", (tx,ty,1.43), (.103,.163,.108), white, body_group))
                 sweep("Polished claw", [(tx,ty-.042,1.47),(tx,ty-.12,1.47),
                       (tx,ty-.16,1.45),(tx,ty-.202,1.385)],
                       (.059,.058,.028,.005), pearl, face, .74)
@@ -200,46 +206,49 @@ def sculpt_face(body, group, white, pearl, iris, pupil):
             assert hit, origin
             return location, normal
 
-        eye, normal = on_head(.90,-1.51,4.43)
-        outer = normal.cross(Vector((0,0,1))).normalized()
-        oval("Raised porcelain eye socket", eye-normal*.064, (.252,.092,.211), white, group, normal)
-        oval("Glazed iris", eye+normal*.012, (.208,.057,.166), iris, group, normal)
-        oval("Dark elliptical pupil", eye+normal*.059, (.112,.019,.128), pupil, group, normal)
-        oval("Catchlight", eye+normal*.076+Vector((0,0,.064)) + outer*.033,
-             (.030,.014,.029), pearl, group, normal)
-        brow = [eye+Vector((side*x,y,z)) for x,y,z in
-                [(-.185,-.077,.085),(-.129,-.082,.160),(.026,-.022,.183),(.187,.105,.130)]]
-        line("Swept brow ridge", brow, .067, white, group, (.37,.92,1,.22))
+        eye, _ = on_head(.56,-1.73,4.81)
+        normal = Vector((side*.48,-.87,.09)).normalized()
+        outward = Vector((side*.87,.48,0))
+        center = eye + normal*.010
+        oval("Eye rim", center, (.278,.114,.218), pupil, group, normal)
+        oval("Glazed iris", center+normal*.018, (.254,.114,.206), iris, group, normal)
+        gaze = center+normal*.106-outward*.005
+        oval("Dark elliptical pupil", gaze, (.146,.046,.182), pupil, group, normal)
+        oval("Catchlight", gaze+normal*.039-outward*(side*.046)+Vector((0,0,.066)),
+             (.031,.016,.031), pearl, group, normal)
+        brow = [eye+outward*x+normal*y+Vector((0,0,z)) for x,y,z in [
+            (-.27,-.01,.020),(-.16,.094,.138),(.052,.07,.221),(.26,-.07,.15),(.33,-.15,.08)]]
+        line("Swept upper lid", brow, .062, white, group, (.28,.81,1,.80,.15))
 
-        taper = (.19,.16,.107,.008)
-        sweep("Swept crown horn", [(side*.42,-.49,4.60),(side*.67,-.33,4.88),
-              (side*.91,-.10,5.14),(side*.84,.26,5.39)], taper, white, group, .81)
-        sweep("Cheek frill", [(side*.47,-.52,4.26),(side*.68,-.30,4.30),
-              (side*.85,-.15,4.39),(side*.94,-.06,4.51)], (.18,.16,.09,.008),
-              white, group, .63)
-        sweep("Lower cheek spur", [(side*.42,-.45,4.13),(side*.58,-.22,4.12),
-              (side*.70,-.08,4.15),(side*.75,.07,4.23)], (.118,.097,.059,.006),
-              pearl, group, .63)
-        nostril, normal = on_head(.31,-1.87,4.29)
-        oval("Nostril recess", nostril-normal*.015, (.053,.020,.029), pearl, group, normal)
-        mouth = [on_head(x,y,z)[0] for x,y,z in [
-            (.07,-1.85,4.112),(.29,-1.78,4.104),(.53,-1.47,4.073),(.73,-1.19,4.127)
+        sweep("Swept crown fin", [(side*.48,-.66,5.03),(side*.65,-.52,5.32),
+              (side*.80,-.34,5.49),(side*.88,-.12,5.80)], (.255,.27,.135,.007),
+              white, group, .68)
+        sweep("Cheek frill", [(side*.60,-.64,4.76),(side*.83,-.46,4.76),
+              (side*.91,-.23,4.84),(side*.99,-.13,4.94)], (.17,.155,.09,.006),
+              white, group, .65)
+        sweep("Lower cheek spur", [(side*.55,-.58,4.55),(side*.72,-.38,4.53),
+              (side*.83,-.21,4.54),(side*.91,-.11,4.59)], (.134,.119,.07,.004),
+              white, group, .65)
+        nostril, normal = on_head(.26,-1.90,4.64)
+        oval("Nostril recess", nostril-normal*.009, (.047,.018,.024), pupil, group, normal)
+        mouth = [on_head(x,y,4.455+.090*x**4)[0] for x,y in [
+            (.077,-1.86),(.24,-1.86),(.45,-1.76),(.64,-1.61),(.78,-1.40),(.87,-1.16)
         ]]
-        line("Shallow mouth seam", mouth, .021, pearl, group, (.25,.75,1,.21))
+        line("Mouth seam", mouth, .009, pupil, group, (1,1,1,1,.85,.1))
 
-    for y,z,r in [(-.23,4.67,.15),(-.13,4.37,.18),(-.035,4.07,.16),(.013,3.81,.14),
-                  (.11,3.55,.15),(.39,3.39,.135),(.69,3.27,.11),(.96,3.13,.10),
-                  (1.21,2.88,.084), (1.49,2.58,.074), (1.74,2.26,.065)]:
-        x = max(0,(y-1.23)*.7)
+    for y,z,r in [(-.60,5.25,.15),(-.29,5.10,.16),(-.11,4.81,.18),(-.10,4.52,.17),
+                  (-.08,4.23,.16),(-.02,3.95,.16),(.10,3.68,.15),(.32,3.49,.14),
+                  (.60,3.37,.135),(.88,3.21,.12),(1.10,3.03,.105),(1.28,2.82,.094),
+                  (1.44,2.60,.086),(1.61,2.38,.079),(1.72,2.22,.067)]:
+        x = max(0,(y-1.23)*.96)
         sweep("Swept dorsal spine", [(x,y-.11,z-.11),(x,y-.01,z+.08),
-              (x,y+.15,z+.15),(x,y+.23,z+.18)], (r,r*.75,r*.46,.008), white, group, .7)
+              (x,y+.18,z+.16),(x,y+.29,z+.21)], (r,r*.75,r*.46,.008), white, group, .7)
 
 
-def fan(name, wrist, tips, material, rib, group, billow, scallop, thickness, radii):
+def fan(name, wrist, tips, material, rib, group, bend, scallop, thickness, radii):
     """Stretch scalloped panels between curved spars meeting at the wrist."""
     wrist = Vector(wrist)
     tips = list(map(Vector, tips))
-    bend = Vector((0, -billow, abs(billow)*.38))
 
     def spar(tip, t):
         return cubic(wrist, wrist.lerp(tip,.30)+bend, wrist.lerp(tip,.73)+bend*.52, tip, t)
@@ -255,13 +264,14 @@ def fan(name, wrist, tips, material, rib, group, billow, scallop, thickness, rad
                 arch = sin(pi*s)
                 vertices.append(spar(left,t).lerp(spar(right,t),s)
                                 + inward*(scallop*t**2*arch)
-                                + bend*(.29*sin(pi*t)*arch))
+                                + bend*(.105*sin(pi*t)*arch))
         width = columns+1
         faces = [(i*width+j, (i+1)*width+j, (i+1)*width+j+1, i*width+j+1)
                  for i in range(rows) for j in range(columns)]
         panel = mesh(f"{name} • scalloped panel {index+1}", vertices, faces, material, group)
         shell = panel.modifiers.new("Porcelain membrane thickness", "SOLIDIFY")
         shell.thickness = thickness
+        shell.offset = 0
         edge = panel.modifiers.new("Soft membrane edges", "BEVEL")
         edge.width = thickness*.34
         edge.segments = 2
@@ -276,22 +286,24 @@ def fan(name, wrist, tips, material, rib, group, billow, scallop, thickness, rad
 def sculpt_wings(group, white, pearl):
     for side in (-1, 1):
         def p(x,y,z):
-            forward = .27*max(0,x-1) if side == -1 else 0
-            lift = .075*x if side == -1 else 0
-            return (side*x, y-forward, z+lift)
-        wrist = p(1.28,.47,5.26)
-        sweep("Raised wing arm", [p(.37,-.02,3.20),p(1.12,.08,3.26),p(1.52,.66,4.47),wrist],
-              (.24,.23,.12,.107), white, group)
-        fan("Raised wing", wrist, [
-            p(2.08,1.18,4.72),p(2.12,1.92,3.66),p(1.66,2.04,3.29),
-            p(.96,1.77,3.16),p(.43,1.06,3.12),
-        ], pearl, white, group, .23, .23, .041, (.113,.099,.067,.023))
-        sweep("Wing wrist spur", [wrist,p(1.22,.385,5.38),p(1.25,.29,5.55),p(1.35,.26,5.65)],
-              (.092,.089,.043,.005), white, group, .78)
+            # Bring the far wing forward so its scalloped edge clears the face.
+            reach = max(0, x-1.28) if side < 0 else 0
+            return (side*x, y-.94*reach, z+.08*reach)
 
-    fan("Forked tail crest", (1.66,1.47,2.15), [
-        (1.34,1.50,2.53),(1.63,1.68,3.02),(2.13,1.75,2.80),(2.11,1.20,2.36),
-    ], pearl, white, group, .13, .13, .030, (.056,.05,.029,.010))
+        wrist = p(1.28,-.09,5.08)
+        sweep("Wing arm", [p(.40,-.06,3.38),p(.91,-.11,3.76),p(1.42,.54,3.55),p(1.41,.61,3.94)],
+              (.27,.23,.15,.135), white, group)
+        sweep("Wing forearm", [p(1.41,.61,3.88),p(1.42,.59,4.29),p(1.16,-.10,4.90),wrist],
+              (.14,.14,.12,.113), white, group)
+        fan("Mantled wing", wrist, [
+            p(2.21,2.14,3.21),p(1.94,1.84,3.07),p(1.51,1.72,3.06),
+            p(1.04,1.53,3.10),p(.68,1.24,3.02),p(.39,.52,3.26),
+        ], pearl, white, group, Vector((side*.26,.20,.49)), .29, .022, (.114,.098,.061,.013))
+
+    fan("Tail fin", (1.42,1.56,1.99), [
+        (1.49,1.58,2.56),(1.82,1.21,2.74),(2.15,.71,2.94),
+        (2.19,.85,2.51),(2.16,1.05,2.18),(1.99,1.18,1.96),
+    ], pearl, white, group, Vector((0,-.12,.04)), .145, .017, (.056,.05,.029,.010))
 
 
 def cobalt_pattern(body, porcelain, cobalt):
@@ -301,12 +313,13 @@ def cobalt_pattern(body, porcelain, cobalt):
         x,y,z = vertex.co
         contour = .033*sin(15*y+4*z) + .025*sin(24*x-9*z)
         # The front of the neck and chest stays pale as the cobalt wraps around the shoulders.
-        crown = z - (4.12 - .17*abs(x) + .08*max(0,-y-1))
-        nape = y - (-.43 - .41*abs(x))
+        crown = z - (4.36 - .17*abs(x) + .08*max(0,-y-1))
+        nape = y - (-.50 - .64*abs(x))
         upper = max(crown, nape)
         back = z - (2.67 - .42*max(0,y-.36) + 1.08*max(0,-y-.20))
         socks = 1.72 + .13*sin(y*2+x*3) - z
-        lower = max(back, socks)
+        tail = min(x-.77, z-1.95+.21*(x-1.1))
+        lower = max(back, socks, tail)
         neck = min(1,max(0,(z-3.02)/.42))
         neck = neck*neck*(3-2*neck)
         edge = lower*(1-neck) + upper*neck
@@ -345,8 +358,8 @@ def studio(scene, queen_scene, slug):
         if source.type != "CAMERA":
             group.objects.link(source.copy())
     scene.world = queen_scene.world
-    scene.camera = camera("Bishop portrait", group, (7.1,-15,7.4), (0,.30,2.81), 7.15)
-    camera("Bishop back and wing inspection", group, (9,13,8.7), (0,.35,2.83), 7.25)
+    scene.camera = camera("Bishop portrait", group, (4,-15,6.4), (0,.30,2.81), 7.15)
+    camera("Bishop back and wing inspection", group, (9,13,8.7), (0,.54,2.83), 7.65)
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24 if DRAFT else 64
     scene.cycles.adaptive_threshold = .025
