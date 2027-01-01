@@ -154,7 +154,13 @@ From left to right:
 
 ## Dragon and magic chess set
 
-[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the board and the white queen, pawn and rook portraits. Press F12 to render the active scene.
+[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the board and the white king, queen, rook and pawn portraits. Press F12 to render the active scene.
+
+### White king · Poseidon
+
+![Ivory porcelain Poseidon with swept pearl hair, a flowing beard, a sapphire coronet, and a gilt trident](docs/images/dragon-white-king.png)
+
+Poseidon stands about 85 mm tall to the trident tip on the shared 30 mm pedestal. Edit **White king • Poseidon** in the king portrait or switch to **Poseidon three-quarter inspection** to see the layers of his cobalt mantle. Run `blender -b -P scripts/dragon_king.py` from the repository root to regenerate the king scene and portrait.
 
 ### White queen · Elven sorceress
 
@@ -176,6 +182,6 @@ The archer stands about 64 mm tall to the bow tip on the shared 30 mm pedestal. 
 
 ### Dragon and magic board
 
-![The elven queen, two archer rooks and eight bunny pawns in their starting squares on an ivory and blue board](docs/images/dragon-board.png)
+![The faces of Poseidon, the elven queen, two archer rooks and eight bunny pawns viewed from Black’s side of the ivory and blue board](docs/images/dragon-board.png)
 
-The 2880 × 2160 render shows the eleven finished pieces on 45 mm squares. The board uses the same piece collections as the portraits. Run `blender -b dragon-magic-chess.blend -P scripts/dragon_board.py` from the repository root to regenerate the board scene and render.
+The camera looks across the board from Black’s side toward the twelve finished white pieces on their 45 mm starting squares. The board uses the same piece collections as the portraits. Run `blender -b dragon-magic-chess.blend -P scripts/dragon_board.py` from the repository root to regenerate the board scene and 2160 × 1620 render.

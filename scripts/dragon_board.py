@@ -18,6 +18,7 @@ PIECES = {
     'Pawn': ('White pawn • Bunny', [f'{file}2' for file in 'abcdefgh'], 180),
     'Rook': ('White rook • Archer', ['a1', 'h1'], 90),
     'Queen': ('White queen • Elven sorceress', ['d1'], 180),
+    'King': ('White king • Poseidon', ['e1'], 180),
 }
 SQUARE = 4.5  # 45 mm, matching the Percy Jackson tabletop board
 
@@ -134,9 +135,9 @@ def make_board():
     box('Studio floor', (0, 0, -1.77), (250, 250, 1), floor, 0, studio)
     scene.world = bpy.data.scenes['White queen • Dragon and magic set'].world
     for name, location, target, energy, size, color in [
-        ('Warm key', (-22, -32, 38), (0, -6, 0), 22500, 25, (1, .91, .80)),
-        ('Cool fill', (24, -13, 25), (0, -9, 0), 9000, 22, (.78, .87, 1)),
-        ('Soft backlight', (-8, 28, 34), (0, 2, 0), 20000, 26, (1, .91, .82)),
+        ('Warm key', (22, 17, 38), (0, -6, 0), 22500, 25, (1, .91, .80)),
+        ('Cool fill', (-24, 3, 25), (0, -9, 0), 10500, 22, (.78, .87, 1)),
+        ('Soft backlight', (8, -31, 34), (0, -4, 0), 18500, 26, (1, .91, .82)),
     ]:
         light = bpy.data.lights.new(name, 'AREA')
         light.energy = energy
@@ -148,8 +149,8 @@ def make_board():
     camera = bpy.data.cameras.new('Dragon and magic board camera')
     camera.type = 'ORTHO'
     camera.ortho_scale = 61
-    scene.camera = add_object(camera.name, camera, (-26, -63, 69), studio)
-    aim(scene.camera, (0, 0, 1))
+    scene.camera = add_object('Board camera • Black side', camera, (27, 64, 51), studio)
+    aim(scene.camera, (0, -1.5, 1.5))
     for screen in bpy.data.screens:
         for area in screen.areas:
             if area.type == 'VIEW_3D':
@@ -160,8 +161,9 @@ def make_board():
                 view.region_3d.view_camera_zoom = 0
 
     scene.render.engine = 'CYCLES'
-    scene.cycles.samples = 48
-    scene.cycles.adaptive_threshold = .035
+    scene.cycles.samples = 32
+    scene.cycles.adaptive_min_samples = 6
+    scene.cycles.adaptive_threshold = .045
     scene.cycles.max_bounces = 4
     scene.cycles.diffuse_bounces = 2
     scene.cycles.glossy_bounces = 2
@@ -169,8 +171,8 @@ def make_board():
     scene.cycles.caustics_refractive = False
     scene.cycles.use_denoising = False
     scene.view_settings.view_transform = 'AgX'
-    scene.render.resolution_x = 2880
-    scene.render.resolution_y = 2160
+    scene.render.resolution_x = 2160
+    scene.render.resolution_y = 1620
     scene.render.image_settings.file_format = 'PNG'
     scene.render.image_settings.color_mode = 'RGB'
     scene.render.filepath = '//docs/images/dragon-board.png'
