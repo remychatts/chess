@@ -154,7 +154,7 @@ From left to right:
 
 ## Dragon and magic chess set
 
-[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the white queen and white pawn. Press F12 to render the active portrait.
+[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the white queen, pawn and rook. Press F12 to render the active portrait.
 
 ### White queen · Elven sorceress
 
@@ -167,3 +167,9 @@ The queen stands about 73 mm tall on a 30 mm turned base. Her portrait, hair, cl
 ![Ivory porcelain bunny with pink ears, glossy eyes and tucked paws on a cobalt-and-gold chess pedestal](docs/images/dragon-white-pawn.png)
 
 The bunny stands about 50 mm tall on the shared 30 mm pedestal. Edit **White pawn • Bunny** in the white pawn scene. Run `blender -b -P scripts/dragon_pawn.py` from the repository root to regenerate the pawn scene and portrait.
+
+### White rook · Archer
+
+![Ivory porcelain archer with a pearl braid and a gold-trimmed cobalt cape, drawing an ivory recurve bow](docs/images/dragon-white-rook.png)
+
+The archer stands about 64 mm tall to the bow tip on the shared 30 mm pedestal. Edit **White rook • Archer** in the white rook scene. The **Archer side inspection** camera shows the quiver and the layers of the cape. Run `blender -b -P scripts/dragon_rook.py` from the repository root to regenerate the rook scene and portrait.
