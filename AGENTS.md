@@ -1,3 +1,5 @@
+Always start by pulling the latest repo revision.
+
 When you have a stable update, commit and push directly to github.
 
 For the dragon-magic white chess pieces, use the white queen as a guide to the colour palette and overall aesthetic - basically white with select blue or gold highlights, with minimal use of other colours acceptable (eg eyes).
