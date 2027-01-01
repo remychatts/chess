@@ -151,3 +151,11 @@ From left to right:
  - bishop (harpy)
  - queen (Gaia)
  - king (Kronos)
+
+## Dragon and magic chess set
+
+[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. It begins with the white queen, an elven sorceress in glazed ivory and cobalt enamel.
+
+![Porcelain elven queen with amethyst eyes, a sapphire diadem and a gold-trimmed cobalt mantle](docs/images/dragon-white-queen.png)
+
+The queen stands about 73 mm tall on a 30 mm turned base. Her portrait, hair, cloak, jewelry and foot are organized in separate collections under **White queen • Elven sorceress**. Press F12 for the portrait or switch to the three-quarter camera to inspect the side profile. To regenerate the Blender file and portrait from the modeling script, run `blender -b -P scripts/dragon_queen.py` from the repository root.
