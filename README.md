@@ -154,8 +154,16 @@ From left to right:
 
 ## Dragon and magic chess set
 
-[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. It begins with the white queen, an elven sorceress in glazed ivory and cobalt enamel.
+[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the white queen and white pawn. Press F12 to render the active portrait.
+
+### White queen · Elven sorceress
 
 ![Porcelain elven queen with amethyst eyes, a sapphire diadem and a gold-trimmed cobalt mantle](docs/images/dragon-white-queen.png)
 
-The queen stands about 73 mm tall on a 30 mm turned base. Her portrait, hair, cloak, jewelry and foot are organized in separate collections under **White queen • Elven sorceress**. Press F12 for the portrait or switch to the three-quarter camera to inspect the side profile. To regenerate the Blender file and portrait from the modeling script, run `blender -b -P scripts/dragon_queen.py` from the repository root.
+The queen stands about 73 mm tall on a 30 mm turned base. Her portrait, hair, cloak, jewelry and foot are organized in separate collections under **White queen • Elven sorceress**. Switch to the three-quarter camera to inspect her side profile. Run `blender -b -P scripts/dragon_queen.py` from the repository root to regenerate the queen scene and portrait.
+
+### White pawn · Bunny rabbit
+
+![Ivory porcelain bunny with pink ears, glossy eyes and tucked paws on a cobalt-and-gold chess pedestal](docs/images/dragon-white-pawn.png)
+
+The bunny stands about 50 mm tall on the shared 30 mm pedestal. Edit **White pawn • Bunny** in the white pawn scene. Run `blender -b -P scripts/dragon_pawn.py` from the repository root to regenerate the pawn scene and portrait.

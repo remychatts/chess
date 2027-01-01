@@ -9,6 +9,7 @@ import sys
 from math import cos, exp, pi, sin, sqrt
 from pathlib import Path
 from random import Random
+from tempfile import NamedTemporaryFile
 
 import bpy
 from mathutils import Vector
@@ -696,6 +697,17 @@ scene.render.filepath = "//docs/images/dragon-white-queen.png"
 if DRAFT:
     scene.render.filepath = str(ROOT.parent / "scratch" / "dragon-queen-draft.png")
 else:
+    set_file = ROOT / "dragon-magic-chess.blend"
+    if set_file.exists():
+        with bpy.data.libraries.load(str(set_file)) as (source, target):
+            target.scenes = [name for name in source.scenes if name != scene.name]
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT / "dragon-magic-chess.blend"), compress=True)
+    # Blender won't save over a file opened as an append library.
+    with NamedTemporaryFile(dir=set_file.parent, suffix=".blend", delete=False) as temp:
+        staged_file = Path(temp.name)
+    try:
+        bpy.ops.wm.save_as_mainfile(filepath=str(staged_file), compress=True)
+        staged_file.replace(set_file)
+    finally:
+        staged_file.unlink(missing_ok=True)
 bpy.ops.render.render(write_still=True)
