@@ -141,7 +141,7 @@ def sculpt(piece, white, pearl):
         sweep("Arched neck", [(0,-.37,3.01),(0,-.74,3.56),(0,-.54,4.14),(0,-.81,4.78)],
               (.71,.59,.47,.55), white, body_group, .99),
         oval("Broad crown", (0,-.83,4.78), (.80,.77,.56), white, body_group, (0,1,.13)),
-        oval("Short muzzle", (0,-1.29,4.62), (.59,.52,.30), white, body_group),
+        oval("Short muzzle", (0,-1.29,4.62), (.59,.52,.27), white, body_group),
         oval("Chin", (0,-1.21,4.48), (.56,.51,.23), white, body_group),
         sweep("First tail sweep", [(0,.86,2.66),(.12,1.41,2.47),(.45,1.66,2.02),(.84,1.76,1.92)],
               (.47,.38,.26,.18), white, body_group),
@@ -152,10 +152,7 @@ def sculpt(piece, white, pearl):
         x = side*.54
         shift = side*.065
         masses.extend([
-            oval("Cheek", (x*.77,-1.08,4.61), (.36,.50,.30), white, body_group),
-            sweep("Brow arch", [(side*.16,-1.55,4.91),(side*.35,-1.55,5.09),
-                  (side*.61,-1.37,5.14),(side*.72,-1.01,4.99)],
-                  (.06,.14,.15,.08), white, body_group),
+            oval("Cheek", (x*.77,-1.08,4.61), (.36,.48,.27), white, body_group),
             oval("Deltoid", (x,-.38,2.90), (.35,.46,.60), white, body_group, (0,1,.31)),
             sweep("Braced foreleg", [(x,-.46,2.96),(x*1.18,-.44,2.40),
                   (x*1.13,-.66+shift,1.82),(x*1.10,-.71+shift,1.46)],
@@ -206,19 +203,19 @@ def sculpt_face(body, group, white, pearl, iris, pupil):
             assert hit, origin
             return location, normal
 
-        eye, _ = on_head(.56,-1.73,4.81)
+        eye, _ = on_head(.59,-1.73,4.85)
         normal = Vector((side*.48,-.87,.09)).normalized()
-        outward = Vector((side*.87,.48,0))
-        center = eye + normal*.010
-        oval("Eye rim", center, (.278,.114,.218), pupil, group, normal)
-        oval("Glazed iris", center+normal*.018, (.254,.114,.206), iris, group, normal)
-        gaze = center+normal*.106-outward*.005
-        oval("Dark elliptical pupil", gaze, (.146,.046,.182), pupil, group, normal)
-        oval("Catchlight", gaze+normal*.039-outward*(side*.046)+Vector((0,0,.066)),
-             (.031,.016,.031), pearl, group, normal)
-        brow = [eye+outward*x+normal*y+Vector((0,0,z)) for x,y,z in [
-            (-.27,-.01,.020),(-.16,.094,.138),(.052,.07,.221),(.26,-.07,.15),(.33,-.15,.08)]]
-        line("Swept upper lid", brow, .062, white, group, (.28,.81,1,.80,.15))
+        outward = Vector((side*.87,.48,0)).normalized()
+        up = outward.cross(normal) * -side
+        center = eye - normal*.042
+        oval("Eye rim", center, (.282,.110,.237), pupil, group, normal)
+        oval("Glazed iris", center+normal*.014, (.270,.109,.225), iris, group, normal)
+        gaze = center+normal*.074-outward*.025+up*.021
+        oval("Rounded pupil", gaze, (.179,.064,.194), pupil, group, normal)
+        oval("Catchlight", gaze+normal*.055-outward*(side*.058)+up*.078,
+             (.038,.016,.038), pearl, group, normal)
+        oval("Lower glint", gaze+normal*.051+outward*(side*.074)-up*.092,
+             (.016,.008,.016), pearl, group, normal)
 
         sweep("Swept crown fin", [(side*.48,-.66,5.03),(side*.65,-.52,5.32),
               (side*.80,-.34,5.49),(side*.88,-.12,5.80)], (.255,.27,.135,.007),
@@ -230,8 +227,8 @@ def sculpt_face(body, group, white, pearl, iris, pupil):
               (side*.83,-.21,4.54),(side*.91,-.11,4.59)], (.134,.119,.07,.004),
               white, group, .65)
         nostril, normal = on_head(.26,-1.90,4.64)
-        oval("Nostril recess", nostril-normal*.009, (.047,.018,.024), pupil, group, normal)
-        mouth = [on_head(x,y,4.455+.090*x**4)[0] for x,y in [
+        oval("Nostril recess", nostril-normal*.009, (.038,.016,.020), pupil, group, normal)
+        mouth = [on_head(x,y,4.450+.118*x**4)[0] for x,y in [
             (.077,-1.86),(.24,-1.86),(.45,-1.76),(.64,-1.61),(.78,-1.40),(.87,-1.16)
         ]]
         line("Mouth seam", mouth, .009, pupil, group, (1,1,1,1,.85,.1))
