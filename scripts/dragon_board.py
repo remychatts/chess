@@ -17,6 +17,7 @@ BOARD_SCENE = 'Board • Dragon and magic set'
 PIECES = {
     'Pawn': ('White pawn • Bunny', [f'{file}2' for file in 'abcdefgh'], 180),
     'Rook': ('White rook • Archer', ['a1', 'h1'], 90),
+    'Knight': ('White knight • Snake elf enchantress', ['b1', 'g1'], 180),
     'Queen': ('White queen • Elven sorceress', ['d1'], 180),
     'King': ('White king • Poseidon', ['e1'], 180),
 }

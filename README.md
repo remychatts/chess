@@ -154,7 +154,7 @@ From left to right:
 
 ## Dragon and magic chess set
 
-[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the board and the white king, queen, rook and pawn portraits. Press F12 to render the active scene.
+[Open the alternative set](dragon-magic-chess.blend) in Blender 4.3 or later. Use the scene selector to switch between the board and the white king, queen, rook, knight and pawn portraits. Press F12 to render the active scene.
 
 ### White king · Poseidon
 
@@ -180,8 +180,14 @@ The bunny stands about 50 mm tall on the shared 30 mm pedestal. Edit **White paw
 
 The archer stands about 64 mm tall to the bow tip on the shared 30 mm pedestal. Edit **White rook • Archer** in the white rook scene. The **Archer side inspection** camera shows the quiver and the layers of the cape. Run `blender -b -P scripts/dragon_rook.py` from the repository root to regenerate the rook scene and portrait.
 
+### White knight · Snake elf enchantress
+
+![Ivory porcelain elf with pointed ears, a pearl bob and a cobalt serpent coiled around her bare forearm](docs/images/dragon-white-knight.png)
+
+The enchantress stands about 60 mm tall on the shared 30 mm pedestal. Edit **White knight • Snake elf enchantress** to update the knights on b1 and g1. Switch to **Serpent close-up** to inspect the coils and scales. Run `blender -b -P scripts/dragon_knight.py` from the repository root to regenerate the knight scene and portrait.
+
 ### Dragon and magic board
 
-![The faces of Poseidon, the elven queen, two archer rooks and eight bunny pawns viewed from Black’s side of the ivory and blue board](docs/images/dragon-board.png)
+![The faces of Poseidon, the elven queen, two archer rooks, two snake elf knights and eight bunny pawns viewed from Black’s side of the ivory and blue board](docs/images/dragon-board.png)
 
-The camera looks across the board from Black’s side toward the twelve finished white pieces on their 45 mm starting squares. The board uses the same piece collections as the portraits. Run `blender -b dragon-magic-chess.blend -P scripts/dragon_board.py` from the repository root to regenerate the board scene and 2160 × 1620 render.
+The camera looks across the board from Black’s side toward the fourteen finished white pieces on their 45 mm starting squares. The board uses the same piece collections as the portraits. Run `blender -b dragon-magic-chess.blend -P scripts/dragon_board.py` from the repository root to regenerate the board scene and 2160 × 1620 render.
